@@ -270,3 +270,5 @@ Route::post('/manager-activity/store', [MActivityController::class, 'store'])->n
         // Route::get('/logout', [EmployeeAuthController::class, 'logout'])->name('employee.logout');
     });
 });
+
+
