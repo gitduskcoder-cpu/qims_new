@@ -20,5 +20,16 @@ class TaskActivity extends Model
     {
         return $this->belongsTo(Employee::class, 'user_id', 'id');
     }
+
+    public function managerActivities()
+    {
+        return $this->hasMany(ManagerActivity::class, 'task_id');
+    }
+
+    public function latestManagerActivity()
+    {
+        return $this->hasOne(ManagerActivity::class, 'task_id')
+                    ->latest('date');
+    }
     
 }

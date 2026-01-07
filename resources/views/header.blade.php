@@ -1465,7 +1465,11 @@
                                         <i class="ti ti-users"></i><span>Rep Activity</span>
                                     </a>
                                 </li>
-
+                                <li>
+                                    <a href="{{route('view-activity')}}">
+                                        <i class="ti ti-users"></i><span>View Activity</span>
+                                    </a>
+                                </li>
                             </ul>
                         </li>
 

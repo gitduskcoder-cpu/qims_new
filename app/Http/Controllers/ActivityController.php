@@ -20,13 +20,16 @@ use App\Models\CourseDetail;
 use App\Models\EmployeeAddress;
 use App\Models\Contact;
 use App\Models\Activity;
+use App\Models\TaskActivity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use App\Exports\ActivitiesExport;
+use App\Exports\ActivityViewExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ActivityController extends Controller
@@ -259,8 +262,93 @@ public function update(Request $request, $id)
         ]);
     }
 
-public function exportExcel()
-{
-    return Excel::download(new ActivitiesExport, 'activities.xlsx');
-}
+    public function exportExcel()
+    {
+        return Excel::download(new ActivitiesExport, 'activities.xlsx');
+    }
+
+    public function view()
+    {
+        $companies = Company::all();
+$contacts = Contact::with('mcompany')
+                  ->whereHas('mcompany', function ($q) {
+        $q->where('name', 'LIKE', 'Quality%');
+    })->get();
+
+$employees = Employee::with(['mcompany', 'department', 'designation'])
+    ->whereHas('mcompany', function ($q) {
+        $q->where('name', 'LIKE', 'Quality%');
+    })
+    ->whereHas('designation', function ($q) {
+        $q->where('name', 'LIKE', '%Manager%');
+    })
+    ->get();
+        $departments = Department::with('designations')->get();
+        $activity = Activity::with('employees', 'contacts','company')->get();
+        return view('activity.view', compact('departments','companies','employees','contacts','activity'));
+    }
+
+    public function filter(Request $request)
+    {
+        $request->validate([
+            'employee_id' => 'required',
+            'month' => 'required|integer|min:1|max:12',
+            'year'  => 'required|integer|min:2000|max:2100',
+        ]);
+
+
+        $year  = $request->year;
+        $month = $request->month;
+
+
+        $start = Carbon::create($year, $month, 1);
+        $end = $start->copy()->endOfMonth();
+
+        // if current month → till today
+        if ($month == now()->month && $year == now()->year) {
+            $end = now();
+        }
+
+
+       $dates = [];
+
+        foreach (CarbonPeriod::create($start, $end) as $date) {
+            $dates[] = $date->format('Y-m-d');
+        }
+
+
+        // fetch tasks
+        $tasks = TaskActivity::with([
+            'employee:id,username',
+            'managerActivities' => function ($q) use ($start, $end) {
+                $q->select('id','task_id','activity_date','status')
+                     ->whereBetween('activity_date', [$start, $end]);
+            }
+        ])
+        ->where('user_id', $request->employee_id)
+        ->get();
+
+        return response()->json([
+            'dates' => $dates,
+            'tasks' => $tasks
+        ]);
+    }
+
+    public function exportViewActivity(Request $request)
+    {
+        $request->validate([
+            'employee_id' => 'required',
+            'month'       => 'required|integer|min:1|max:12',
+            'year'        => 'required|integer',
+        ]);
+
+        return Excel::download(
+            new ActivityViewExport(
+                $request->employee_id,
+                $request->month,
+                $request->year
+            ),
+            'activity-export.xlsx'
+        );
+    }
 }
