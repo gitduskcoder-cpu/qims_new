@@ -83,6 +83,15 @@ Route::get('/get-rep-reference/{employee}', [ActivityController::class, 'getRepR
 Route::get('/activities/export/excel', [ActivityController::class, 'exportExcel'])
     ->name('activities.export.excel');
 
+Route::get('/view-activity', [ActivityController::class, 'view'])->name('view-activity');
+Route::get('/view-activities/filter', [ActivityController::class, 'filter'])
+    ->name('view.activities.filter');
+
+Route::get('/view-activities/export-excel', [ActivityController::class, 'exportViewActivity'])
+    ->name('view.activities.export.excel');
+
+
+
 Route::get('/estimates', [EstimateController::class, 'index'])->name('estimates');
 Route::post('/estimates', [EstimateController::class, 'store'])->name('estimates.store');
 // Fetch contact details for edit (returns JSON)

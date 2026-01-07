@@ -104,4 +104,9 @@ public function address()
 {
     return $this->belongsTo(MCompany::class,'company_id', 'id');
 }
+
+    public function taskActivities()
+    {
+        return $this->hasMany(TaskActivity::class);
+    }
 }
