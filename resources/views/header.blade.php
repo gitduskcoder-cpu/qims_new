@@ -1470,6 +1470,14 @@
                                         <i class="ti ti-users"></i><span>View Activity</span>
                                     </a>
                                 </li>
+                                
+                                <li>
+                                    <a href="{{ route('shift.allocation') }}">
+                                        <i class="ti ti-calendar-time"></i>
+                                        <span>Shift Allocation</span>
+                                    </a>
+                                </li>
+
                             </ul>
                         </li>
 
@@ -1541,9 +1549,11 @@
                                         <li><a href="{{route('module.index')}}">Modules</a></li>
                                         <li><a href="{{route('permissions.index')}}">Permissions</a></li>
                                         <li><a href="{{route('mcompanies')}}">Company</a></li>
-                                        <li><a href="{{route('task-activity.index')}}">Activity</a></li>
-
-
+                                        <li>
+                                            <a href="{{ route('projects.index') }}">
+                                                Projects
+                                            </a>
+                                        </li>
                                     </ul>
                                 </li>
 
