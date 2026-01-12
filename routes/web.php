@@ -19,6 +19,11 @@ use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\MActivityController;
 use App\Http\Controllers\TActivityController;
 
+use App\Http\Controllers\ShiftAllocationController;
+
+use App\Http\Controllers\ProjectController;
+
+
 
 Route::get('/login', [LoginController::class, 'showloginForm'])->name('login.form');
 Route::post('/login', [LoginController::class, 'login'])->name('login');
@@ -151,6 +156,16 @@ Route::post('/tactivity/{id}/update', [TActivityController::class, 'update'])->n
 Route::get('/tactivity/export/excel', [TActivityController::class, 'exportExcel'])
     ->name('tactivity.export.excel');
 
+    
+Route::get('/shift-allocations', [ShiftAllocationController::class, 'index'])->name('shift.allocation');
+Route::post('/shift-allocations/store', [ShiftAllocationController::class, 'store'])->name('shift.allocation.store');
+Route::get('/shift-allocations/{id}/edit', [ShiftAllocationController::class, 'edit'])->name('shift.allocation.edit');
+Route::post('/shift-allocations/{id}/update', [ShiftAllocationController::class, 'update'])->name('shift.allocation.update');
+
+ 
+
+Route::resource('projects', ProjectController::class);
+
 Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
 });
 
@@ -276,7 +291,8 @@ Route::post('/permissions/{id}/update', [PermissionController::class, 'update'])
 Route::get('/manager-activity', [MActivityController::class, 'index'])->name('manager-activity');
 Route::post('/manager-activity/store', [MActivityController::class, 'store'])->name('manager.activity.store');
 
-        // Route::get('/logout', [EmployeeAuthController::class, 'logout'])->name('employee.logout');
+
+       // Route::get('/logout', [EmployeeAuthController::class, 'logout'])->name('employee.logout');
     });
 });
 

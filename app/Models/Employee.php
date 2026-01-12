@@ -109,4 +109,11 @@ public function address()
     {
         return $this->hasMany(TaskActivity::class);
     }
+
+    public function activeShift()
+    {
+        return $this->hasOne(ShiftAllocation::class)
+                    ->where('status', 'active');
+    }
+
 }
