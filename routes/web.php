@@ -23,7 +23,9 @@ use App\Http\Controllers\ShiftAllocationController;
 
 use App\Http\Controllers\ProjectController;
 
+use App\Http\Controllers\AttendanceController;
 
+use App\Http\Controllers\ProductionEntryController;
 
 Route::get('/login', [LoginController::class, 'showloginForm'])->name('login.form');
 Route::post('/login', [LoginController::class, 'login'])->name('login');
@@ -162,9 +164,26 @@ Route::post('/shift-allocations/store', [ShiftAllocationController::class, 'stor
 Route::get('/shift-allocations/{id}/edit', [ShiftAllocationController::class, 'edit'])->name('shift.allocation.edit');
 Route::post('/shift-allocations/{id}/update', [ShiftAllocationController::class, 'update'])->name('shift.allocation.update');
 
- 
-
 Route::resource('projects', ProjectController::class);
+
+Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+Route::post('/attendance/{attendance}/update-status', 
+    [AttendanceController::class, 'updateStatus']
+)->name('attendance.update-status');
+
+Route::prefix('production')->group(function () {
+    Route::get('/', [ProductionEntryController::class, 'index'])->name('production.index');
+    Route::post('/store', [ProductionEntryController::class, 'store'])->name('production.store');
+    Route::get('/{id}/edit', [ProductionEntryController::class, 'edit']);
+    Route::post('/{id}/update', [ProductionEntryController::class, 'update']);
+    Route::post('/{id}/delete', [ProductionEntryController::class, 'destroy']);
+    
+});
+Route::get('projects/{project}/sub-projects', function ($projectId) {
+        return \App\Models\SubProject::where('project_id', $projectId)
+            ->select('id','sub_project_code','name','description')
+            ->get();
+    });
 
 Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
 });
