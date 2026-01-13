@@ -92,7 +92,7 @@
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Effective Date <span class="text-danger">*</span></label>
-                                <input type="date" name="effective_date" class="form-control" required>
+                                <input type="date" name="effective_date" class="form-control" required min="{{ date('Y-m-d') }}">
                             </div>
                         </div>
                     </div>
@@ -128,7 +128,7 @@
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Effective Date <span class="text-danger">*</span></label>
-                                <input type="date" id="edit_effective_date" name="effective_date" class="form-control" required>
+                                <input type="date" id="edit_effective_date" name="effective_date" class="form-control" required min="{{ date('Y-m-d') }}">
                             </div>
                         </div>
                     </div>

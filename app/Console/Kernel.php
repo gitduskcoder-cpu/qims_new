@@ -14,7 +14,7 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // Run daily at 12:01 AM
-        $schedule->command('attendance:auto-mark')->dailyAt('07:18');
+        $schedule->command('attendance:auto-mark')->dailyAt('00:01');
     }
 
     protected function commands()

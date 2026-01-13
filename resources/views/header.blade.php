@@ -1478,6 +1478,20 @@
                                     </a>
                                 </li>
 
+                                <li>
+                                    <a href="{{ route('attendance.index') }}">
+                                        <i class="ti ti-calendar-check"></i>
+                                        <span>Attendance</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('production.index') }}">
+                                        <i class="ti ti-clipboard-list"></i>
+                                        <span>Production Entry</span>
+                                    </a>
+                                </li>
+
+
                             </ul>
                         </li>
 
