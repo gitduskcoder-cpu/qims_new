@@ -27,28 +27,35 @@ class ShiftAllocationController extends Controller
         $request->validate([
             'employee_id' => 'required|exists:employees,id',
             'shift_id' => 'required|exists:shifts,id',
-            'effective_date' => 'required|date', // <-- added
+            'effective_date' => 'required|date',
         ]);
 
-        DB::transaction(function () use ($request) {
+        $allocation = DB::transaction(function () use ($request) {
 
             ShiftAllocation::where('employee_id', $request->employee_id)
                 ->where('status', 'active')
                 ->update(['status' => 'inactive']);
 
-            ShiftAllocation::create([
+            return ShiftAllocation::create([
                 'employee_id' => $request->employee_id,
                 'shift_id' => $request->shift_id,
                 'status' => 'active',
-                'effective_date' => $request->effective_date, // <-- use user-selected date
+                'effective_date' => $request->effective_date,
             ]);
         });
 
+        // Load relations
+        $allocation->load('employee', 'shift');
+
         return response()->json([
-            'status' => true,
+            'id' => $allocation->id,
+            'employee_name' => optional($allocation->employee)->first_name . ' ' . optional($allocation->employee)->last_name,
+            'shift_name' => optional($allocation->shift)->shift_name,
+            'effective_date' => $allocation->effective_date->format('Y-m-d'),
             'message' => 'Shift allocated successfully'
         ]);
     }
+
 
     public function edit($id)
     {
