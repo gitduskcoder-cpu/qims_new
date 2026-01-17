@@ -1,20 +1,20 @@
 <?php
 
-// app/Models/ProductionEntry.php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
 class ProductionEntry extends Model
 {
+    protected $table = 'production_entries';
+
     protected $fillable = [
         'production_date',
         'employee_id',
         'project_id',
-        'project_sub_code_id',
+        'sub_project_id',
         'production_hours',
-        'remarks'
+        'remarks',
     ];
 
     public function employee()
@@ -27,8 +27,8 @@ class ProductionEntry extends Model
         return $this->belongsTo(Project::class);
     }
 
-    public function subCode()
+    public function subProject()
     {
-        return $this->belongsTo(SubProject::class, 'project_sub_code_id');
+        return $this->belongsTo(SubProject::class, 'sub_project_id');
     }
 }

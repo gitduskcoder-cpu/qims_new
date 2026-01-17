@@ -179,9 +179,6 @@ $(document).ready(function() {
                         <a href="javascript:void(0);" class="me-2 editShiftBtn" data-bs-toggle="modal" data-bs-target="#editShift" data-id="${res.id}">
                             <i class="ti ti-edit"></i>
                         </a>
-                        <a href="javascript:void(0);" class="deleteShiftBtn" data-id="${res.id}">
-                            <i class="ti ti-trash"></i>
-                        </a>
                     </div>`
                 ]).draw(false)
                 .nodes()

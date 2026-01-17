@@ -15,7 +15,7 @@ class ProductionEntryController extends Controller
     public function index()
     {
         return view('production.index', [
-            'productions' => ProductionEntry::with(['employee','project','subCode'])->get(),
+            'productions' => ProductionEntry::with(['employee','project','subProject'])->get(),
             'employees'   => Employee::all(),
             'projects'    => Project::all(),
             'subProjects'    => SubProject::all(),
@@ -24,26 +24,20 @@ class ProductionEntryController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'production_date' => 'required|date',
-            'employee_id' => 'required',
-            'project_id' => 'required',
-            'project_sub_code_id' => 'required',
-            'production_hours' => 'required|numeric|min:0',
-            'remarks' => 'nullable'
+        $validated = $request->validate([
+            'production_date'   => 'required|date',
+            'employee_id'       => 'required|exists:employees,id',
+            'project_id'        => 'required|exists:projects,id',
+            'sub_project_id'    => 'required|exists:sub_projects,id',
+            'production_hours'  => 'required|numeric|min:0',
+            'remarks'           => 'nullable|string',
         ]);
 
-        $entry = ProductionEntry::create($data);
+        ProductionEntry::create($validated);
 
-        return response()->json([
-            'id' => $entry->id,
-            'employee' => $entry->employee->username,
-            'project' => $entry->project->project_code,
-            'sub_code' => $entry->subCode->sub_code,
-            'hours' => $entry->production_hours,
-            'date' => $entry->production_date,
-            'message' => 'Production entry added successfully'
-        ]);
+        return redirect()
+            ->route('production.index')
+            ->with('success', 'Production entry saved successfully');
     }
 
     public function edit($id)

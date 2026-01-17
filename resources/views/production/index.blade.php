@@ -11,6 +11,14 @@
             </button>
         </div>
 
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
+
+
         <!-- Production Table -->
         <div class="card">
             <div class="card-body">
@@ -28,7 +36,7 @@
                         @foreach($productions as $row)
                             <tr>
                                 <td>{{ \Carbon\Carbon::parse($row->production_date)->format('d-m-Y') }}</td>
-                                <td>{{ $row->employee->username }}</td>
+                                <td>{{ $row->employee->username }} -- {{ $row->employee->employee_id }}</td>
                                 <td>{{ $row->project->project_code }}</td>
                                 <td>
                                     {{ $row->subProject->sub_project_code }}
@@ -64,7 +72,13 @@
                         <!-- Date -->
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Production Date</label>
-                            <input type="date" name="production_date" class="form-control" required>
+                                <input
+                                    type="date"
+                                    name="production_date"
+                                    class="form-control"
+                                    required
+                                    max="{{ date('Y-m-d') }}"
+                                >
                         </div>
 
                         <!-- Employee -->

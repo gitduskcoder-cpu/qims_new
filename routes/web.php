@@ -179,11 +179,12 @@ Route::prefix('production')->group(function () {
     Route::post('/{id}/delete', [ProductionEntryController::class, 'destroy']);
     
 });
-Route::get('projects/{project}/sub-projects', function ($projectId) {
-        return \App\Models\SubProject::where('project_id', $projectId)
-            ->select('id','sub_project_code','name','description')
-            ->get();
-    });
+Route::get('projects/{project}/sub-projects', function ($project) {
+    return \App\Models\SubProject::where('project_id', $project)
+        ->select('id','sub_project_code','name','description')
+        ->get();
+});
+
 
 Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
 });
