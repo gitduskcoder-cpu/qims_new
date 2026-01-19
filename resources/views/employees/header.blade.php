@@ -1450,7 +1450,7 @@
                         <li class="menu-title"><span>CRM</span></li>
                         <li>
                             <ul>
-                                <li>
+                                <!-- <li>
                                     <a href="{{url('user/employee/contacts')}}">
                                         <i class="ti ti-user-shield"></i><span>Contacts</span>
                                     </a>
@@ -1464,7 +1464,7 @@
                                     <a href="{{url('user/employee/rep-activity')}}">
                                         <i class="ti ti-users"></i><span>Rep Activity</span>
                                     </a>
-                                </li>
+                                </li> -->
                                   <li>
                                     <a href="{{url('user/employee/manager-activity')}}">
                                         <i class="ti ti-users"></i><span>Manager Activity</span>
@@ -1474,7 +1474,29 @@
                             </ul>
                         </li>
 
-                        <li class="menu-title"><span>HRM</span></li>
+                        <li class="menu-title"><span>PROJECTS</span></li>
+						    <li>
+							    <ul>
+								<!-- <li>
+									<a href="#">
+										<i class="ti ti-users-group"></i><span>Clients</span>
+									</a>
+								</li> -->
+								    <li class="submenu">
+									    <a href="javascript:void(0);">
+										<i class="ti ti-box"></i><span>Projects</span>
+										<span class="menu-arrow"></span></a>
+									    <ul>
+										<!-- <li><a href="#">Projects</a></li>
+                                        <li><a href="{{ route('projects.index') }}">Projects</a></li> -->
+										<li><a href="{{route('task.index')}}">Tasks</a></li>
+										<!-- <li><a href="#">Task Board</a></li> -->
+									    </ul>
+								    </li>								
+							    </ul>
+						    </li>
+                        
+                        <!-- <li class="menu-title"><span>HRM</span></li>
                         <li>
                             <ul>
                                 <li class="submenu">
@@ -1484,11 +1506,11 @@
                                     </a>
                                     <ul>
                                         <li><a href="{{url('user/employee/employee')}}">Employee Lists</a></li>
-                                        <!-- <li><a href="./employees-grid.html">Employee Grid</a></li>
+                                         <li><a href="./employees-grid.html">Employee Grid</a></li>
                                         <li><a href="./employee-details.html">Employee Details</a></li> -->
                                         <!-- <li><a href="./departments.html">Departments</a></li> -->
                                         <!-- <li><a href="./designations.html">Designations</a></li> -->
-                                        <!-- <li><a href="./policy.html">Policies</a></li> -->
+                                        <!-- <li><a href="./policy.html">Policies</a></li> 
                                     </ul>
                                 </li>
 
@@ -1548,7 +1570,7 @@
 
 
                             </ul>
-                        </li>
+                        </li> -->
 
 
                     </ul>

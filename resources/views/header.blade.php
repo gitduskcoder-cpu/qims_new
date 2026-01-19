@@ -1460,40 +1460,59 @@
                                         <i class="ti ti-building"></i><span>Companies</span>
                                     </a>
                                 </li>
-                                <li>
-                                    <a href="{{route('rep-activity')}}">
-                                        <i class="ti ti-users"></i><span>Rep Activity</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{{route('view-activity')}}">
-                                        <i class="ti ti-users"></i><span>View Activity</span>
-                                    </a>
-                                </li>
-                                
-                                <li>
-                                    <a href="{{ route('shift.allocation') }}">
-                                        <i class="ti ti-calendar-time"></i>
-                                        <span>Shift Allocation</span>
-                                    </a>
-                                </li>
-
-                                <li>
-                                    <a href="{{ route('attendance.index') }}">
-                                        <i class="ti ti-calendar-check"></i>
-                                        <span>Attendance</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{{ route('production.index') }}">
-                                        <i class="ti ti-clipboard-list"></i>
-                                        <span>Production Entry</span>
-                                    </a>
-                                </li>
-
-
+  
                             </ul>
                         </li>
+                         <li class="menu-title"><span>DWM</span></li>
+						<li>
+							<ul>
+                                <li class="submenu">
+									<a href="javascript:void(0);">
+										<i class="ti ti-box"></i><span>Daily Work Management</span>
+										<span class="menu-arrow"></span>
+									</a>
+									<ul>
+                                <li>
+                                    <a href="{{route('rep-activity')}}">Rep Activity</a>
+                                        <!-- <i class="ti ti-users"></i><span>Rep Activity</span>
+                                    </a> -->
+                                </li>
+
+                                <li><a href="{{route('task-activity.index')}}">DWM Task Creation</a>
+                                    <!-- <i class="ti ti-user-shield"></i><span>DWM Task Creation</span></a> -->
+                                </li>
+
+                                <li>
+                                    <a href="{{route('view-activity')}}">DWM Admin View</a>
+                                        <!-- <i class="ti ti-users"></i><span>DWM Admin View</span>
+                                    </a> -->
+                                </li>
+                                </ul>
+                            </ul>
+                        </li>
+
+                        <li class="menu-title"><span>PROJECTS</span></li>
+						<li>
+							<ul>
+								<li>
+									<a href="#">
+										<i class="ti ti-users-group"></i><span>Clients</span>
+									</a>
+								</li>
+								<li class="submenu">
+									<a href="javascript:void(0);">
+										<i class="ti ti-box"></i><span>Projects</span>
+										<span class="menu-arrow"></span>
+									</a>
+									<ul>
+										<!-- <li><a href="#">Projects</a></li> -->
+                                        <li><a href="{{ route('projects.index') }}">Projects</a></li>
+										<li><a href="{{route('task.index')}}">Tasks</a></li>
+										<li><a href="#">Task Board</a></li>
+									</ul>
+								</li>								
+							</ul>
+						</li>
 
                         <li class="menu-title"><span>HRM</span></li>
                         <li>
@@ -1507,13 +1526,42 @@
                                         <li><a href="{{route('employee')}}">Employee Lists</a></li>
                                         <!-- <li><a href="./employees-grid.html">Employee Grid</a></li>
                                         <li><a href="./employee-details.html">Employee Details</a></li> -->
-                                        <!-- <li><a href="./departments.html">Departments</a></li> -->
-                                        <!-- <li><a href="./designations.html">Designations</a></li> -->
-                                        <!-- <li><a href="./policy.html">Policies</a></li> -->
+                                        <li><a href="./departments.html">Departments</a></li>
+                                        <li><a href="./designations.html">Designations</a></li>
+                                        <!--<li><a href="./policy.html">Policies</a></li> -->
                                     </ul>
                                 </li>
-
-
+                                <li>
+									<a href="{{ route('holidays.index') }}">
+										<i class="ti ti-calendar-event"></i><span>Holidays</span>
+									</a>
+								</li>
+                                 <li class="submenu">
+                                    <a href="javascript:void(0);">
+                                        <i class="ti ti-users"></i><span>Attendance</span>
+                                        <span class="menu-arrow"></span>
+                                    </a>
+                                    <ul>
+                                    <li>
+                                    <a href="{{ route('shift.allocation') }}">Shift Allocation</a>
+                                        <!-- <i class="ti ti-calendar-time"></i>
+                                        <span>Shift Allocation</span>
+                                    </a> -->
+                                    </li>    
+                                    
+                                    <li>
+                                        <a href="{{ route('attendance.index') }}">Attendance Entry</a>
+                                        <!-- <i class="ti ti-calendar-check"></i>
+                                        <span>Attendance Entry</span>
+                                        </a> -->
+                                    </li>
+                                    <li>
+                                    <a href="{{ route('production.index') }}">Production Entry</a>
+                                        <!-- <i class="ti ti-clipboard-list"></i>
+                                        <span>Production Entry</span>
+                                    </a> -->
+                                    </li>
+                                    </ul>
 
                             </ul>
                         </li>
@@ -1563,11 +1611,7 @@
                                         <li><a href="{{route('module.index')}}">Modules</a></li>
                                         <li><a href="{{route('permissions.index')}}">Permissions</a></li>
                                         <li><a href="{{route('mcompanies')}}">Company</a></li>
-                                        <li>
-                                            <a href="{{ route('projects.index') }}">
-                                                Projects
-                                            </a>
-                                        </li>
+                                        
                                     </ul>
                                 </li>
 

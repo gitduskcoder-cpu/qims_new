@@ -52,29 +52,30 @@
                                                 @endforeach
                                             </ul>
                                         @endif
-                                    </td>                                    <td>
-                                        <div class="action-icon d-inline-flex">
-                                            <a href="{{ route('projects.show',$project->id) }}" class="me-2">
-                                                <i class="ti ti-eye"></i>
-                                            </a>
+<td>
+    <div class="d-flex align-items-center gap-2">
+        <!-- VIEW -->
+        <a href="{{ route('projects.show', $project->id) }}" class="text-decoration-none">
+            <i class="ti ti-eye"></i>
+        </a>
 
-                                            <a href="{{ route('projects.edit',$project->id) }}" class="me-2">
-                                                <i class="ti ti-edit"></i>
-                                            </a>
+        <!-- EDIT -->
+        <a href="{{ route('projects.edit', $project->id) }}" class="text-decoration-none">
+            <i class="ti ti-edit"></i>
+        </a>
 
-                                            <form method="POST"
-                                                  action="{{ route('projects.destroy',$project->id) }}"
-                                                  class="d-inline">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit"
-                                                        onclick="return confirm('Delete this project?')"
-                                                        class="border-0 bg-transparent p-0">
-                                                    <i class="ti ti-trash"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
+        <!-- DELETE -->
+        <form method="POST" action="{{ route('projects.destroy', $project->id) }}" class="m-0 p-0">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="border-0 bg-transparent p-0 delete-btn">
+                <i class="ti ti-trash"></i>
+            </button>
+        </form>
+    </div>
+</td>
+
+
                                 </tr>
                             @endforeach
                         </tbody>

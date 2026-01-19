@@ -36,7 +36,7 @@
                         <tbody>
                             @foreach($allocations as $row)
                                 <tr data-id="{{ $row->id }}">
-                                    <td>{{ optional($row->employee)->first_name ?? '' }} {{ optional($row->employee)->last_name ?? '' }}</td>
+                                    <td>{{ optional($row->employee)->username ?? '' }}</td>
                                     <td>{{ optional($row->shift)->shift_name ?? '' }}</td>
                                     <td>{{ $row->effective_date ? \Carbon\Carbon::parse($row->effective_date)->format('d-m-Y') : '' }}</td>
                                     <td>
@@ -178,6 +178,9 @@ $(document).ready(function() {
                     `<div class="action-icon d-inline-flex">
                         <a href="javascript:void(0);" class="me-2 editShiftBtn" data-bs-toggle="modal" data-bs-target="#editShift" data-id="${res.id}">
                             <i class="ti ti-edit"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="deleteShiftBtn" data-id="${res.id}">
+                            <i class="ti ti-trash"></i>
                         </a>
                     </div>`
                 ]).draw(false)

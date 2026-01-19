@@ -37,6 +37,7 @@ class TActivityController extends Controller
             'related_to' => 'required|string|max:255',
             'description' => 'required|string|max:255',
             'input_field' => 'required|string',
+            'status' => 'required|in:active,inactive',
         ]);
 
         // ❌ Validation Failed
@@ -52,6 +53,7 @@ class TActivityController extends Controller
             'related_to' => $request->related_to,
             'description' => $request->description,
             'input_field' => $request->input_field,
+            'status' => $request->status,
         ]);
 
         // ✅ Success Response
@@ -83,6 +85,7 @@ public function update(Request $request, $id)
             'related_to' => 'required|string|max:255',
             'description' => 'required|string|max:255',
             'input_field' => 'required|string',
+            'status' => 'required|in:active,inactive',
     ]);
 
     // Convert date
@@ -94,6 +97,7 @@ public function update(Request $request, $id)
             'related_to' => $request->related_to,
             'description' => $request->description,
             'input_field' => $request->input_field,
+            'status' => $request->status,
     ]);
 
     return response()->json(['success' => 'Task activity updated successfully!']);

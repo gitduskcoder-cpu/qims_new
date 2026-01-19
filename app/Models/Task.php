@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Task extends Model
+{
+    protected $table = 'tasks';
+
+    protected $fillable = [
+        'title',
+        'category',
+        'start_date',
+        'due_date',
+        'project',
+        'employee_id',
+        'priority',
+        'status',
+        'description',
+        'attachment'
+    ];
+
+   public function employee()
+{
+    return $this->belongsTo(Employee::class, 'employee_id');
+}
+}

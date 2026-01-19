@@ -6,27 +6,11 @@
          <!-- Breadcrumb -->
          <div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
              <div class="my-auto mb-2">
-                 <h2 class="mb-1">Activity</h2>
-                 <!-- <nav>
-                     <ol class="breadcrumb mb-0">
-                        
-                         <li class="breadcrumb-item">
-                             companies
-                         </li>
-                         <li class="breadcrumb-item active" aria-current="page">companies List</li>
-                     </ol>
-                 </nav> -->
+                 <h2 class="mb-1">DWM TASK CREATION</h2>
+                 
              </div>
              <div class="d-flex my-xl-auto right-content align-items-center flex-wrap ">
-                 <!-- <div class="me-2 mb-2">
-                     <div class="d-flex align-items-center border bg-white rounded p-1 me-2 icon-list">
-                         <a href="https://preadmin.dreamstechnologies.com/html/hrms/template-1/companiess.html"
-                             class="btn btn-icon btn-sm active bg-primary text-white me-1"><i
-                                 class="ti ti-list-tree"></i></a>
-                         <a href="https://preadmin.dreamstechnologies.com/html/hrms/template-1/companiess-grid.html"
-                             class="btn btn-icon btn-sm"><i class="ti ti-layout-grid"></i></a>
-                     </div>
-                 </div> -->
+                 
                  <div class="me-2 mb-2">
                      <div class="dropdown">
                          <a href="javascript:void(0);"
@@ -51,181 +35,22 @@
                  <div class="mb-2">
                      <a href="#" data-bs-toggle="modal" data-bs-target="#add_companies"
                          class="btn btn-primary d-flex align-items-center"><i class="ti ti-circle-plus me-2"></i>Add
-                         Activity</a>
+                         New DWM Task</a>
                  </div>
-                 <!-- <div class="head-icons ms-2">
-                     <a href="javascript:void(0);" class="" data-bs-toggle="tooltip" data-bs-placement="top"
-                         data-bs-original-title="Collapse" id="collapse-header">
-                         <i class="ti ti-chevrons-up"></i>
-                     </a>
-                 </div> -->
+                 
              </div>
          </div>
          <!-- /Breadcrumb -->
 
          <div class="row">
 
-             <!-- Total Plans -->
-             <!-- <div class="col-lg-3 col-md-6 d-flex">
-                 <div class="card flex-fill">
-                     <div class="card-body d-flex align-items-center justify-content-between">
-                         <div class="d-flex align-items-center overflow-hidden">
-                             <div>
-                                 <span class="avatar avatar-lg bg-dark rounded-circle"><i
-                                         class="ti ti-users"></i></span>
-                             </div>
-                             <div class="ms-2 overflow-hidden">
-                                 <p class="fs-12 fw-medium mb-1 text-truncate">Total companies</p>
-                                 <h4>1007</h4>
-                             </div>
-                         </div>
-                         <div>
-                             <span class="badge badge-soft-purple badge-sm fw-normal">
-                                 <i class="ti ti-arrow-wave-right-down"></i>
-                                 +19.01%
-                             </span>
-                         </div>
-                     </div>
-                 </div>
-             </div> -->
-             <!-- /Total Plans -->
-
-             <!-- Total Plans -->
-             <!-- <div class="col-lg-3 col-md-6 d-flex">
-                 <div class="card flex-fill">
-                     <div class="card-body d-flex align-items-center justify-content-between">
-                         <div class="d-flex align-items-center overflow-hidden">
-                             <div>
-                                 <span class="avatar avatar-lg bg-success rounded-circle"><i
-                                         class="ti ti-user-share"></i></span>
-                             </div>
-                             <div class="ms-2 overflow-hidden">
-                                 <p class="fs-12 fw-medium mb-1 text-truncate">Active</p>
-                                 <h4>1007</h4>
-                             </div>
-                         </div>
-                         <div>
-                             <span class="badge badge-soft-primary badge-sm fw-normal">
-                                 <i class="ti ti-arrow-wave-right-down"></i>
-                                 +19.01%
-                             </span>
-                         </div>
-                     </div>
-                 </div>
-             </div> -->
-             <!-- /Total Plans -->
-
-             <!-- Inactive Plans -->
-             <!-- <div class="col-lg-3 col-md-6 d-flex">
-                 <div class="card flex-fill">
-                     <div class="card-body d-flex align-items-center justify-content-between">
-                         <div class="d-flex align-items-center overflow-hidden">
-                             <div>
-                                 <span class="avatar avatar-lg bg-danger rounded-circle"><i
-                                         class="ti ti-user-pause"></i></span>
-                             </div>
-                             <div class="ms-2 overflow-hidden">
-                                 <p class="fs-12 fw-medium mb-1 text-truncate">InActive</p>
-                                 <h4>1007</h4>
-                             </div>
-                         </div>
-                         <div>
-                             <span class="badge badge-soft-dark badge-sm fw-normal">
-                                 <i class="ti ti-arrow-wave-right-down"></i>
-                                 +19.01%
-                             </span>
-                         </div>
-                     </div>
-                 </div>
-             </div> -->
-             <!-- /Inactive Companies -->
-
-             <!-- No of Plans  -->
-             <!-- <div class="col-lg-3 col-md-6 d-flex">
-                 <div class="card flex-fill">
-                     <div class="card-body d-flex align-items-center justify-content-between">
-                         <div class="d-flex align-items-center overflow-hidden">
-                             <div>
-                                 <span class="avatar avatar-lg bg-info rounded-circle"><i
-                                         class="ti ti-user-plus"></i></span>
-                             </div>
-                             <div class="ms-2 overflow-hidden">
-                                 <p class="fs-12 fw-medium mb-1 text-truncate">New Joiners</p>
-                                 <h4>67</h4>
-                             </div>
-                         </div>
-                         <div>
-                             <span class="badge badge-soft-secondary badge-sm fw-normal">
-                                 <i class="ti ti-arrow-wave-right-down"></i>
-                                 +19.01%
-                             </span>
-                         </div>
-                     </div>
-                 </div>
-             </div> -->
-             <!-- /No of Plans -->
-
+            
          </div>
 
          <div class="card">
              <div class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3">
-                 <h5>Activity List</h5>
-                 <!-- <div class="d-flex my-xl-auto right-content align-items-center flex-wrap row-gap-3">
-                     <div class="me-3">
-                         <div class="input-icon-end position-relative">
-                             <input type="text" class="form-control date-range bookingrange"
-                                 placeholder="dd/mm/yyyy - dd/mm/yyyy">
-                             <span class="input-icon-addon">
-                                 <i class="ti ti-chevron-down"></i>
-                             </span>
-                         </div>
-                     </div>
-                     <div class="dropdown me-3">
-                         <a href="javascript:void(0);"
-                             class="dropdown-toggle btn btn-white d-inline-flex align-items-center"
-                             data-bs-toggle="dropdown">
-                             Designation
-                         </a>
-                         <ul class="dropdown-menu  dropdown-menu-end p-3">
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1">Finance</a>
-                             </li>
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1">Developer</a>
-                             </li>
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1">Executive</a>
-                             </li>
-                         </ul>
-                     </div>
-                     <div class="dropdown me-3">
-                         <a href="javascript:void(0);"
-                             class="dropdown-toggle btn btn-white d-inline-flex align-items-center"
-                             data-bs-toggle="dropdown">
-                             Select Status
-                         </a>
-                         <ul class="dropdown-menu  dropdown-menu-end p-3">
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1">Active</a>
-                             </li>
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1">Inactive</a>
-                             </li>
-                         </ul>
-                     </div>
-                     <div class="dropdown">
-                         <a href="javascript:void(0);"
-                             class="dropdown-toggle btn btn-white d-inline-flex align-items-center"
-                             data-bs-toggle="dropdown">
-                             Sort By : Last 7 Days
-                         </a>
-                         <ul class="dropdown-menu  dropdown-menu-end p-3">
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1">Ascending</a>
-                             </li>
-                         </ul>
-                     </div>
-                 </div> -->
+                 <h5>DWM Task List</h5>
+                 
              </div>
              <div class="card-body p-0">
                  <div class="custom-datatable-filter table-responsive">
@@ -235,6 +60,7 @@
                                  <th>Employee</th>
                                  <th>Related To</th>
                                  <th>Description</th>
+                                 <th>Status</th>
                                  <th>Actions</th>
                              </tr>
                          </thead>
@@ -248,6 +74,13 @@
                                  <!-- Representative -->
                                  <td>{{ ucfirst($item->related_to ?? '-') }}</td>
                                  <td>{{ ucfirst($item->description ?? '-') }}</td>
+                                 <td>
+                                    @if($item->status === 'active')
+                                    <span class="badge bg-success">Active</span>
+                                    @else
+                                    <span class="badge bg-danger">Inactive</span>
+                                    @endif
+                                </td>
 
 
                                  <!-- Actions -->
@@ -340,12 +173,17 @@
                                              </select>
                                          </div>
                                      </div>
+                                     <div class="col-md-6">
+                                                <div class="mb-3">
+                                                <label class="form-label">Status <span class="text-danger">*</span></label>
+                                                <select name="status" class="select2 form-control" required>
+                                                <option value="active">Active</option>
+                                                <option value="inactive">Inactive</option>
+                                                </select>
+                                     </div>
+                                </div>
 
-
-
-
-
-                                 </div>
+                                </div>
                              </div>
 
                              <div class="modal-footer">
@@ -368,7 +206,7 @@
              <div class="modal-content">
                  <div class="modal-header">
                      <div class="d-flex align-items-center">
-                         <h4 class="modal-title me-2">Edit Company</h4><span></span>
+                         <h4 class="modal-title me-2">Edit Activity</h4><span></span>
                      </div>
                      <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal"
                          aria-label="Close">
@@ -431,9 +269,15 @@
                                          </div>
                                      </div>
 
-
-
-
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Status <span class="text-danger">*</span></label>
+                                            <select name="status" id="edit_status" class="select2 form-control" required>
+                                            <option value="active">Active</option>
+                                            <option value="inactive">Inactive</option>
+                                            </select>
+                                        </div>
+                                    </div>
 
                                  </div>
                              </div>
@@ -542,6 +386,7 @@
                 $('#edit_related_to').val(data.related_to);
                 $('#edit_description').val(data.description);
                 $('#edit_input_field').val(data.input_field).trigger('change');
+                $('#edit_status').val(data.status).trigger('change');
             }
         },
         error: function () {

@@ -13,6 +13,7 @@ class TaskActivity extends Model
         'related_to',
         'description',
         'input_field',
+        'status', // ✅ MUST BE HERE
     ];
 
    
