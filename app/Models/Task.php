@@ -18,11 +18,13 @@ class Task extends Model
         'priority',
         'status',
         'description',
-        'attachment'
+        'attachment',
+        'created_by',
+        'created_by_id',
     ];
 
    public function employee()
-{
-    return $this->belongsTo(Employee::class, 'employee_id');
-}
+    {
+        return $this->belongsTo(Employee::class, 'employee_id');
+    }
 }
