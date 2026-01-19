@@ -429,7 +429,7 @@
 								    </li> -->
                                 <li class="submenu">
 									<a href="javascript:void(0);">
-										<i class="ti ti-box"></i><span>Projects5</span>
+										<i class="ti ti-box"></i><span>Projects</span>
 										<span class="menu-arrow"></span>
 									</a>
 									<ul>
