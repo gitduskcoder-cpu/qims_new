@@ -14,102 +14,87 @@
     <div class="content">
 
         {{-- PAGE HEADER --}}
-        <div class="d-md-flex justify-content-between mb-3">
+        <div class="d-md-flex justify-content-between mb-3 align-items-center">
             <h2>Employee Task Module</h2>
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTaskModal">
                 <i class="ti ti-circle-plus me-1"></i>Add Task
             </button>
         </div>
 
-        {{-- ================= ALERT MESSAGES ================= --}}
+        {{-- ALERT MESSAGES --}}
         <div class="container mt-3">
-            {{-- Success message --}}
             @if(session('success'))
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
-
-            {{-- Error message --}}
             @if(session('error'))
                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
                     {{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
-
-            {{-- Validation errors --}}
-            @if ($errors->any())
+            @if($errors->any())
                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
                     <ul class="mb-0">
-                        @foreach ($errors->all() as $error)
+                        @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
                     </ul>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
         </div>
 
-        {{-- ================= TASK LIST ================= --}}
+        {{-- SHOW COMPLETED TOGGLE --}}
+        <div class="mb-3">
+            <label class="form-check-label me-2" for="showCompleted">
+                <input type="checkbox" id="showCompleted" class="form-check-input">
+                Show Completed Tasks
+            </label>
+        </div>
+
+        {{-- TASK LIST TABLE --}}
         <div class="card">
             <div class="card-header">
                 <h5>Task List</h5>
             </div>
-
             <div class="card-body p-0">
-                <table class="table datatable">
-                    <thead>
-                        <tr>
-                            <th>TASK CATEGORY</th>
-                            <th>RELATED TO</th>
-                            <th>TASK ASSIGN DATE</th>
-                            <th>DUE DATE</th>
-                            @if($isAdmin)
-                                <th>EMPLOYEE</th>
-                            @endif
-                            <th>PRIORITY</th>
-                            <th>STATUS</th>
-                            <th>ACTION</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach($tasks as $task)
+                <div class="table-responsive">
+                    <table class="table datatable table-striped table-bordered">
+                        <thead>
                             <tr>
-                                <td>
-                                    @php
-                                        $cat = [
-                                            'Task' => ['badge-info-transparent','ti ti-subtask'],
-                                            'Meeting' => ['badge-pink-transparent','ti ti-device-computer-camera'],
-                                            'Calls' => ['badge-purple-transparent','ti ti-phone'],
-                                            'Email' => ['badge-warning-transparent','ti ti-mail'],
-                                        ][$task->category] ?? null;
-                                    @endphp
-
-                                    @if($cat)
-                                        <span class="badge {{ $cat[0] }}">
-                                            <i class="{{ $cat[1] }} me-1"></i>{{ $task->category }}
-                                        </span>
-                                    @endif
-                                </td>
-
-                                <td>{{ $task->title }}</td>
-                                <td>{{ \Carbon\Carbon::parse($task->start_date)->format('d-m-Y') }}</td>
-                                <td>{{ \Carbon\Carbon::parse($task->due_date)->format('d-m-Y') }}</td>
-
-                                @if($isAdmin)
-                                    <td>{{ $task->employee->username ?? '-' }}</td>
-                                @endif
-
-                                <td>
-                                    <span class="badge {{ $task->priority=='High'?'badge-danger':($task->priority=='Medium'?'badge-warning':'badge-success') }}">
-                                        {{ $task->priority }}
-                                    </span>
-                                </td>
-
+                                <th>TASK CATEGORY</th>
+                                <th>RELATED TO</th>
+                                <th>TASK ASSIGN DATE</th>
+                                <th>DUE DATE</th>
+                                <th>LAST UPDATE DATE</th>
+                                @if($isAdmin)<th>EMPLOYEE</th>@endif
+                                <th>PRIORITY</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($tasks as $task)
                                 @php
+                                    $due = \Carbon\Carbon::parse($task->due_date)->startOfDay();
+                                    $today = now()->startOfDay();
+
+                                    $isCompleted = $task->status === 'Completed';
+                                    $isOverdue = !$isCompleted && $due->lt($today);
+                                    $isToday = !$isCompleted && $due->eq($today);
+                                    $overdueDays = $isOverdue ? $due->diffInDays($today) : 0;
+
+                                    // Category badge
+                                    $cat = [
+                                        'Task' => ['badge-info-transparent','ti ti-subtask'],
+                                        'Meeting' => ['badge-pink-transparent','ti ti-device-computer-camera'],
+                                        'Calls' => ['badge-purple-transparent','ti ti-phone'],
+                                        'Email' => ['badge-warning-transparent','ti ti-mail'],
+                                    ][$task->category] ?? null;
+
                                     $statusColors = [
                                         'Completed' => 'badge-success',
                                         'Inprogress' => 'badge-info',
@@ -119,56 +104,103 @@
                                     ];
                                 @endphp
 
-                                <td>
-                                    <span class="badge {{ $statusColors[$task->status] ?? 'badge-light' }} d-inline-flex align-items-center">
-                                        <i class="ti ti-point-filled me-1"></i>{{ $task->status }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <div>
-                                        {{-- VIEW --}}
-                                        <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#viewTaskModal" data-task='@json($task)'>
-                                            <i class="ti ti-eye me-2"></i>
-                                        </a>
-
-                                        {{-- EDIT --}}
-                                        @if(
-                                            $isAdmin ||
-                                            ($isEmployee && $task->employee_id === $employeeId)
-                                        )
-                                            <a href="#" data-bs-toggle="modal" data-bs-target="#editTaskModal" data-task='@json($task)'>
-                                                <i class="ti ti-edit"></i>
-                                            </a>
+                                <tr data-status="{{ $task->status }}" @if($isCompleted) style="display:none;" @endif>
+                                    {{-- Task Category --}}
+                                    <td>
+                                        @if($cat)
+                                            <span class="badge {{ $cat[0] }} d-inline-flex align-items-center">
+                                                <i class="{{ $cat[1] }} me-1"></i>{{ $task->category }}
+                                            </span>
                                         @endif
+                                    </td>
 
-                                        {{-- DELETE --}}
-                                        @if(
-                                            $isAdmin ||
-                                            ($isEmployee && $task->created_by === 'employee' && $task->created_by_id === $employeeId)
-                                        )
-                                            &nbsp;&nbsp;
-                                            <a href="javascript:void(0);" class="delete-task" data-id="{{ $task->id }}">
-                                                <i class="ti ti-trash text-danger"></i>
-                                            </a>
+                                    {{-- Related To --}}
+                                    <td>{{ $task->title }}</td>
 
-                                            <form id="delete-task-{{ $task->id }}" action="{{ $isAdmin ? route('task.destroy', $task->id) : route('employee.tasks.destroy', $task->id)
- }}" method="POST" style="display:none;">
-                                                @csrf
-                                                @method('DELETE')
-                                            </form>
+                                    {{-- Task Assign Date --}}
+                                    <td>{{ \Carbon\Carbon::parse($task->start_date)->format('d-m-Y') }}</td>
+
+                                    {{-- Due Date --}}
+                                    <td>
+                                        @if($isOverdue)
+                                            <span class="badge badge-danger d-inline-flex align-items-center"
+                                                  data-bs-toggle="tooltip"
+                                                  title="Overdue by {{ $overdueDays }} day{{ $overdueDays > 1 ? 's' : '' }}">
+                                                <i class="ti ti-alert-circle me-1"></i>
+                                                {{ $due->format('d-m-Y') }}
+                                            </span>
+                                        @elseif($isToday)
+                                            <span class="badge badge-warning d-inline-flex align-items-center"
+                                                  data-bs-toggle="tooltip"
+                                                  title="Due today">
+                                                <i class="ti ti-clock me-1"></i>
+                                                {{ $due->format('d-m-Y') }}
+                                            </span>
+                                        @else
+                                            {{ $due->format('d-m-Y') }}
                                         @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                                    </td>
+
+                                    {{-- Last Update --}}
+                                    <td>{{ \Carbon\Carbon::parse($task->updated_at)->format('d-m-Y') }}</td>
+
+                                    {{-- Employee --}}
+                                    @if($isAdmin)
+                                        <td>{{ $task->employee->username ?? '-' }}</td>
+                                    @endif
+
+                                    {{-- Priority --}}
+                                    <td>
+                                        <span class="badge {{ $task->priority=='High'?'badge-danger':($task->priority=='Medium'?'badge-warning':'badge-success') }}">
+                                            {{ $task->priority }}
+                                        </span>
+                                    </td>
+
+                                    {{-- Status --}}
+                                    <td>
+                                        <span class="badge {{ $statusColors[$task->status] ?? 'badge-light' }} d-inline-flex align-items-center">
+                                            <i class="ti ti-point-filled me-1"></i>{{ $task->status }}
+                                        </span>
+                                    </td>
+
+                                    {{-- Action --}}
+                                    <td class="text-center">
+                                        <div class="d-flex align-items-center gap-2">
+                                            {{-- VIEW --}}
+                                            <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#viewTaskModal" data-task='@json($task)'>
+                                                <i class="ti ti-eye"></i>
+                                            </a>
+                                            {{-- EDIT --}}
+                                            @if($isAdmin || ($isEmployee && $task->employee_id === $employeeId))
+                                                <a href="#" data-bs-toggle="modal" data-bs-target="#editTaskModal" data-task='@json($task)'>
+                                                    <i class="ti ti-edit"></i>
+                                                </a>
+                                            @endif
+                                            {{-- DELETE --}}
+                                            @if($isAdmin || ($isEmployee && $task->created_by === 'employee' && $task->created_by_id === $employeeId))
+                                                <a href="javascript:void(0);" class="delete-task text-danger" data-id="{{ $task->id }}">
+                                                    <i class="ti ti-trash"></i>
+                                                </a>
+                                                <form id="delete-task-{{ $task->id }}" action="{{ $isAdmin ? route('task.destroy', $task->id) : route('employee.tasks.destroy', $task->id) }}" method="POST" style="display:none;">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                </form>
+                                            @endif
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
     </div>
 </div>
+
+
 
 {{-- ================= VIEW MODAL ================= --}}
 <div class="modal fade" id="viewTaskModal">
@@ -398,6 +430,7 @@
 
 {{-- ================= SCRIPTS ================= --}}
 <script>
+
 document.addEventListener('show.bs.modal', function (e) {
     if (!e.relatedTarget) return;
     const task = JSON.parse(e.relatedTarget.dataset.task || '{}');
@@ -468,4 +501,78 @@ document.querySelectorAll('.delete-task').forEach(function(el) {
         });
     });
 });
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    // Reference the table
+    var tableEl = $('.datatable');
+
+    // Initialize DataTable only if not already initialized
+    if (! $.fn.DataTable.isDataTable(tableEl)) {
+        var table = tableEl.DataTable({
+            responsive: true
+        });
+    } else {
+        var table = tableEl.DataTable(); // just get the existing instance
+    }
+
+    // Initialize tooltips
+    function initTooltips() {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+            if (!el._tooltip) {
+                el._tooltip = new bootstrap.Tooltip(el);
+            }
+        });
+    }
+
+    initTooltips();
+    tableEl.on('draw.dt', function() { initTooltips(); });
+
+    // Show Completed toggle
+    $('#showCompleted').on('change', function() {
+        var show = this.checked;
+        table.rows().every(function() {
+            var status = $(this.node()).data('status');
+            if(status === 'Completed') {
+                if(show) $(this.node()).show();
+                else $(this.node()).hide();
+            }
+        });
+    });
+
+    // Delete confirmation
+    document.querySelectorAll('.delete-task').forEach(function(el) {
+        el.addEventListener('click', function(e) {
+            e.preventDefault();
+            const taskId = this.dataset.id;
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "This task will be permanently deleted!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if(result.isConfirmed) {
+                    document.getElementById('delete-task-' + taskId).submit();
+                }
+            });
+        });
+    });
+
+});
 </script>
+
+{{-- Optional CSS Fix --}}
+<style>
+.table td {
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.table .badge {
+    font-size: 0.85rem;
+    padding: 0.35em 0.5em;
+}
+</style>
