@@ -1491,7 +1491,7 @@
                             </ul>
                         </li>
 
-                        <li class="menu-title"><span>PROJECTS</span></li>
+                         <li class="menu-title"><span>PROJECTS</span></li>
 						<li>
 							<ul>
 								<li>
@@ -1499,20 +1499,24 @@
 										<i class="ti ti-users-group"></i><span>Clients</span>
 									</a>
 								</li>
+							
+								<li><a href="{{route('task.index')}}"><i class="ti ti-file-check"></i><span>Task Management</span></a></li>
+								
 								<li class="submenu">
 									<a href="javascript:void(0);">
 										<i class="ti ti-box"></i><span>Projects</span>
 										<span class="menu-arrow"></span>
 									</a>
+									
 									<ul>
-										<!-- <li><a href="#">Projects</a></li> -->
+									
                                         <li><a href="{{ route('projects.index') }}">Projects</a></li>
-										<li><a href="{{route('task.index')}}">Tasks</a></li>
-										<li><a href="#">Task Board</a></li>
+									
 									</ul>
 								</li>								
 							</ul>
 						</li>
+
 
                         <li class="menu-title"><span>HRM</span></li>
                         <li>

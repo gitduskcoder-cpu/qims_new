@@ -412,35 +412,45 @@
                         </li>
 
                         <li class="menu-title"><span>PROJECTS</span></li>
-						    <li>
-							    <ul>
-								<!-- <li>
-									<a href="#">
-										<i class="ti ti-users-group"></i><span>Clients</span>
-									</a>
-								</li> -->
-								   <!-- <li class="submenu">
-									    <a href="javascript:void(0);">
-										<i class="ti ti-box"></i><span>Projects444</span>
-										<span class="menu-arrow"></span></a>
-									    <ul>
-										<li><a href="{{route('task.index')}}">Tasks</a></li>
-									    </ul>
-								    </li> -->
-                                <li class="submenu">
-									<a href="javascript:void(0);">
-										<i class="ti ti-box"></i><span>Projects</span>
-										<span class="menu-arrow"></span>
-									</a>
-									<ul>
-										<!-- <li><a href="#">Projects</a></li> -->
-                                        <!-- <li><a href="{{ route('projects.index') }}">Projects6</a></li> -->
-										<li><a href="{{route('employee.tasks.index')}}">Tasks</a></li>
-										<!-- <li><a href="#">Task Board</a></li> -->
-									</ul>
-								</li>								
-							    </ul>
-						    </li>
+                            <li>
+                                
+                            <ul>
+                                <li> 
+                                    <a href="{{route('employee.tasks.index')}}">
+                                        <i class="ti ti-file-check"></i><span>Task Management</span>
+                                    </a>
+                                </li>
+                            </ul>
+						  <!--  <li>-->
+							 <!--   <ul>-->
+								<!-- <li>-->
+								<!--	<a href="#">-->
+								<!--		<i class="ti ti-users-group"></i><span>Clients</span>-->
+								<!--	</a>-->
+								<!--</li> -->
+								<!--    <li class="submenu">-->
+								<!--	    <a href="javascript:void(0);">-->
+								<!--		<i class="ti ti-box"></i><span>Projects444</span>-->
+								<!--		<span class="menu-arrow"></span></a>-->
+								<!--	    <ul>-->
+								<!--		<li><a href="{{route('task.index')}}">Tasks</a></li>-->
+								<!--	    </ul>-->
+								<!--    </li> -->
+                                <!--     <li class="submenu">-->
+								<!--	<a href="javascript:void(0);">-->
+								<!--		<i class="ti ti-box"></i><span>Projects</span>-->
+								<!--		<span class="menu-arrow"></span>-->
+								<!--	</a>-->
+								<!--	<ul>-->
+								<!--		<li><a href="#">Projects</a></li> -->
+                                <!--        <li><a href="{{ route('projects.index') }}">Projects6</a></li> -->
+								<!--		<li><a href="{{route('employee.tasks.index')}}">Tasks</a></li>-->
+								<!--		 <li><a href="#">Task Board</a></li> -->
+								<!--	</ul>-->
+								<!--</li>-->
+							    <!--</ul>-->
+						        <!--</li>-->
+                            </li>
                     </ul>
                 </div>
             </div>

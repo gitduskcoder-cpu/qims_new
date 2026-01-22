@@ -2,6 +2,28 @@
     $isAdmin = Auth::guard('web')->check();
     $isEmployee = Auth::guard('employee')->check();
     $employeeId = auth('employee')->id();
+
+    // Filter tasks based on employee if logged in as employee
+    $filteredTasks = $isAdmin ? $tasks : $tasks->where('employee_id', $employeeId);
+
+    // Counts
+    $totalTasks = $filteredTasks->count();
+    $completedTasks = $filteredTasks->where('status', 'Completed')->count();
+    $pendingTasks = $totalTasks - $completedTasks;
+    $overdueTasks = $filteredTasks->filter(function($task) {
+        $due = \Carbon\Carbon::parse($task->due_date)->startOfDay();
+        $today = now()->startOfDay();
+        return $task->status !== 'Completed' && $due->lt($today);
+    })->count();
+
+    // Priority options
+    $priorities = ['All', 'High', 'Medium', 'Low'];
+
+    // Status options
+    $statuses = ['All', 'Open', 'Inprogress', 'Completed', 'Pending', 'Onhold'];
+
+    // Sort by options
+    $sortOptions = ['Created Date', 'Priority', 'Due Date'];
 @endphp
 
 @if($isAdmin)
@@ -56,21 +78,152 @@
         </div>
 
         {{-- TASK LIST TABLE --}}
-        <div class="card">
-            <div class="card-header">
-                <h5>Task List</h5>
-            </div>
-            <div class="card-body p-0">
+         <div class="card">
+                    <div class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3">
+                        <h5>Task List</h5>
+                        <div class="d-flex align-items-center flex-wrap row-gap-3">
+                                <div class="d-flex align-items-center me-3">
+                                <p class="mb-0 me-3 pe-3 border-end fs-14">
+                                Total Task : <span class="text-dark">{{ $totalTasks }}</span>
+                                </p>
+                                <p class="mb-0 me-3 pe-3 border-end fs-14">
+                                    Pending : <span class="text-dark">{{ $pendingTasks }}</span>
+                                </p>
+                                <p class="mb-0 me-3 pe-3 border-end fs-14">
+                                    Completed : <span class="text-success">{{ $completedTasks }}</span>
+                                </p>
+                                <p class="mb-0 me-3 pe-3 border-end fs-14">
+                                    Overdue : <span class="text-danger">{{ $overdueTasks }}</span>
+                                </p>
+                            </div>
+                           </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-4">
+                                <div class="d-flex align-items-center flex-wrap row-gap-3 mb-3">
+                                    <h6 class="me-2">Priority</h6>
+                                    <ul class="nav nav-pills border d-inline-flex p-1 rounded bg-light todo-tabs" id="pills-tab" role="tablist">
+                                        @foreach($priorities as $index => $priority)
+                                            @php
+                                                // make a safe ID by lowercasing and replacing spaces
+                                                $tabId = 'pills-' . strtolower(str_replace(' ', '-', $priority));
+                                            @endphp
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link btn btn-sm btn-icon py-3 d-flex align-items-center justify-content-center w-auto {{ $index === 0 ? 'active' : '' }}"
+                                                    id="{{ $tabId }}-tab"
+                                                    data-bs-toggle="pill"
+                                                    data-bs-target="#{{ $tabId }}"
+                                                    type="button"
+                                                    role="tab"
+                                                    aria-selected="{{ $index === 0 ? 'true' : 'false' }}">
+                                                    {{ $priority }}
+                                                </button>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                                  {{-- TAB CONTENT --}}
+                             @php
+                                $priorityColors = [
+                                    'All' => 'text-info',
+                                    'High' => 'text-danger',
+                                    'Medium' => 'text-warning',
+                                    'Low' => 'text-success',
+                                ];
+                            @endphp 
+                            @php
+                            $tasksByPriority = $priority === 'All' 
+                                ? $filteredTasks->where('status', '!=', 'Completed') 
+                                : $filteredTasks->where('priority', $priority)
+                                                ->where('status', '!=', 'Completed');
+
+                            $colorClass = $priorityColors[$priority] ?? 'text-dark';
+                        @endphp    
+                           <div class="tab-content mt-3" id="pills-tabContent">
+                                @foreach($priorities as $index => $priority)
+                                    @php
+                                        $tabId = 'pills-' . strtolower(str_replace(' ', '-', $priority));
+                                        $tasksByPriority = $priority === 'All' 
+                                            ? $filteredTasks->where('status', '!=', 'Completed') 
+                                            : $filteredTasks->where('priority', $priority)
+                                                            ->where('status', '!=', 'Completed');
+                                        $colorClass = $priorityColors[$priority] ?? 'text-dark';
+                                    @endphp
+                                    <div class="tab-pane fade {{ $index === 0 ? 'show active' : '' }}" id="{{ $tabId }}" role="tabpanel" aria-labelledby="{{ $tabId }}-tab">
+                                        @if($tasksByPriority->isEmpty())
+                                            <p class="text-muted">No tasks with {{ $priority }} priority.</p>
+                                        @else
+                                            <p><strong>Total Tasks: <span class="{{ $colorClass }}">{{ $tasksByPriority->count() }}</span></strong></p>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                            </div>
+                            <div class="col-lg-8">
+                                <div class="d-flex align-items-center justify-content-lg-end flex-wrap row-gap-3 mb-3">
+                                    <div class="d-flex align-items-end flex-wrap row-gap-2 mb-3">
+                                    
+                                    {{-- Created Date --}}
+                                    <div class="me-2">
+                                        <label for="filterCreatedDate" class="form-label mb-1">Created Date</label>
+                                        <input type="date" id="filterCreatedDate" class="form-control" style="width:120px;">
+                                    </div>
+
+                                    {{-- Due Date --}}
+                                    <div class="me-2">
+                                        <label for="filterDueDate" class="form-label mb-1">Due Date</label>
+                                        <input type="date" id="filterDueDate" class="form-control" style="width:120px;">
+                                    </div>
+
+                                    {{-- Status --}}
+                                    <div class="me-2">
+                                        <label for="filterStatus" class="form-label mb-1">Filter by:</label>
+                                        <select id="filterStatus" class="form-control" style="width:120px;">
+                                            <option value="">Select Status</option>
+                                            <option value="Open">Open</option>
+                                            <option value="Inprogress">Inprogress</option>
+                                            <option value="Onhold">Onhold</option>
+                                            <option value="Pending">Pending</option>
+                                            <option value="Completed">Completed</option>
+                                        </select>
+                                    </div>
+
+                                    {{-- Sort By --}}
+                                    <div class="me-2">
+                                        <label for="filterSort" class="form-label mb-1">Sort by:</label>
+                                        <select id="filterSort" class="form-control" style="width:120px;">
+                                            <option value="created_at">Created Date</option>
+                                            <option value="priority">Priority</option>
+                                            <option value="due_date">Due Date</option>
+                                        </select>
+                                    </div>
+
+                                    {{-- Clear All --}}
+                                    <div class="me-2">
+                                        <label class="form-label mb-1 d-block">&nbsp;</label> <!-- keeps vertical alignment -->
+                                        <button id="clearFilters" class="btn btn-outline-secondary" style="width:120px;">Clear All</button>
+                                    </div>
+
+                                </div>
+                            <!-- </div> -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table datatable table-striped table-bordered">
                         <thead>
                             <tr>
-                                <th>TASK CATEGORY</th>
+                                <!--<th>TASK CATEGORY</th>-->
+                                <th>ASSIGNED BY</th>
+                                @if($isAdmin)<th>ASSIGNED TO</th>@endif
                                 <th>RELATED TO</th>
                                 <th>TASK ASSIGN DATE</th>
+                                <!--<th>START DATE</th>-->
                                 <th>DUE DATE</th>
                                 <th>LAST UPDATE DATE</th>
-                                @if($isAdmin)<th>EMPLOYEE</th>@endif
                                 <th>PRIORITY</th>
                                 <th>STATUS</th>
                                 <th>ACTION</th>
@@ -106,19 +259,42 @@
 
                                 <tr data-status="{{ $task->status }}" @if($isCompleted) style="display:none;" @endif>
                                     {{-- Task Category --}}
+                                    <!--<td>-->
+                                    <!--    @if($cat)-->
+                                    <!--        <span class="badge {{ $cat[0] }} d-inline-flex align-items-center">-->
+                                    <!--            <i class="{{ $cat[1] }} me-1"></i>{{ $task->category }}-->
+                                    <!--        </span>-->
+                                    <!--    @endif-->
+                                    <!--</td>-->
+
+                                    {{-- Assigned By --}}
                                     <td>
-                                        @if($cat)
-                                            <span class="badge {{ $cat[0] }} d-inline-flex align-items-center">
-                                                <i class="{{ $cat[1] }} me-1"></i>{{ $task->category }}
+                                        @if($task->created_by === 'admin')
+                                            <span class="badge badge-primary d-inline-flex align-items-center">
+                                                <i class="ti ti-user-shield me-1"></i> Admin
                                             </span>
+                                        @else
+                                            {{ $task->creatorEmployee->username ?? 'Employee' }}
+                                            <!--<span class="badge badge-info d-inline-flex align-items-center">-->
+                                            <!--    <i class="ti ti-user me-1"></i>-->
+                                            <!--    {{ $task->creatorEmployee->username ?? 'Employee' }}-->
+                                            <!--</span>-->
                                         @endif
                                     </td>
+
+                                    {{-- Employee --}}
+                                    @if($isAdmin)
+                                        <td>{{ $task->employee->username ?? '-' }}</td>
+                                    @endif
 
                                     {{-- Related To --}}
                                     <td>{{ $task->title }}</td>
 
                                     {{-- Task Assign Date --}}
-                                    <td>{{ \Carbon\Carbon::parse($task->start_date)->format('d-m-Y') }}</td>
+                                    <td>{{ \Carbon\Carbon::parse($task->created_at)->format('d-m-Y') }}</td>
+
+                                    <!--{{-- Task Start Date --}}-->
+                                    <!--<td>{{ \Carbon\Carbon::parse($task->start_date)->format('d-m-Y') }}</td>-->
 
                                     {{-- Due Date --}}
                                     <td>
@@ -144,14 +320,10 @@
                                     {{-- Last Update --}}
                                     <td>{{ \Carbon\Carbon::parse($task->updated_at)->format('d-m-Y') }}</td>
 
-                                    {{-- Employee --}}
-                                    @if($isAdmin)
-                                        <td>{{ $task->employee->username ?? '-' }}</td>
-                                    @endif
-
+                                    
                                     {{-- Priority --}}
                                     <td>
-                                        <span class="badge {{ $task->priority=='High'?'badge-danger':($task->priority=='Medium'?'badge-warning':'badge-success') }}">
+                                        <span class="badge {{ $task->priority=='High'?'badge badge-danger-transparent':($task->priority=='Medium'?'badge badge-warning-transparent':'badge badge-success-transparent') }}">
                                             {{ $task->priority }}
                                         </span>
                                     </td>
@@ -211,36 +383,45 @@
                 <button class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body row">
-                <div class="col-md-6 mb-3">
-                    <label>Task Name</label>
-                    <input class="form-control" id="view_title" readonly>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label>Category</label>
-                    <input class="form-control" id="view_category" readonly>
-                </div>
+                
                 @if($isAdmin)
                     <div class="col-md-6 mb-3">
                         <label>Employee</label>
                         <input class="form-control" id="view_employee" readonly>
                     </div>
                 @endif
-                <div class="col-md-6 mb-3">
-                    <label>Priority</label>
-                    <input class="form-control" id="view_priority" readonly>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label>Status</label>
-                    <input class="form-control" id="view_status" readonly>
-                </div>
+                
                 <div class="col-md-6 mb-3">
                     <label>Start Date</label>
                     <input class="form-control" id="view_start_date" readonly>
                 </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label>Task Name</label>
+                    <input class="form-control" id="view_title" readonly>
+                </div>
+                
                 <div class="col-md-6 mb-3">
                     <label>Due Date</label>
                     <input class="form-control" id="view_due_date" readonly>
                 </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label>Category</label>
+                    <input class="form-control" id="view_category" readonly>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label>Priority</label>
+                    <input class="form-control" id="view_priority" readonly>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label>Status</label>
+                    <input class="form-control" id="view_status" readonly>
+                </div>
+               
+                
                 <div class="col-12">
                     <label>Description</label>
                     <textarea class="form-control" id="view_description" readonly></textarea>
@@ -360,16 +541,11 @@
                 </div>
 
                 <div class="modal-body row">
-                    <div class="col-md-6 mb-3">
-                        <label>Task Name</label>
-                        <input name="title" class="form-control" required>
-                    </div>
-
-                    {{-- Employee select for Admin --}}
+                {{-- Employee select for Admin --}}
                     @if($isAdmin)
                         <div class="col-md-6 mb-3">
                             <label>Employee <span class="text-danger">*</span></label>
-                            <select name="employee_id" class="form-control" required>
+                            <select name="employee_id" class="form-control">
                                 <option value="">Select Employee</option>
                                 @foreach($employees as $employee)
                                     <option value="{{ $employee->id }}">{{ $employee->username }}</option>
@@ -379,6 +555,23 @@
                     @else
                         <input type="hidden" name="employee_id" value="{{ $employeeId }}">
                     @endif
+                
+                 <div class="col-md-6 mb-3">
+                        <label>Start Date</label>
+                        <input type="date" name="start_date" class="form-control" required>
+                    </div>
+                
+                
+                    <div class="col-md-6 mb-3">
+                        <label>Task Name</label>
+                        <input name="title" class="form-control" required>
+                    </div>
+
+                <div class="col-md-6 mb-3">
+                        <label>Due Date</label>
+                        <input type="date" name="due_date" class="form-control" required>
+                    </div>
+                   
 
                     <div class="col-md-6 mb-3">
                         <label>Category</label>
@@ -391,16 +584,6 @@
                     </div>
 
                     <div class="col-md-6 mb-3">
-                        <label>Start Date</label>
-                        <input type="date" name="start_date" class="form-control" required>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label>Due Date</label>
-                        <input type="date" name="due_date" class="form-control" required>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
                         <label>Priority</label>
                         <select name="priority" class="form-control">
                             <option>Low</option>
@@ -410,7 +593,7 @@
                     </div>
 
                     {{-- Status always default --}}
-                    <input type="hidden" name="status" value="Inprogress">
+                    <input type="hidden" name="status" value="Open">
 
                     <div class="col-12">
                         <label>Description</label>
@@ -563,6 +746,99 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
 });
+
+document.addEventListener('DOMContentLoaded', function() {
+    var table = $('.datatable').DataTable();
+
+            function filterTable() {
+                var createdDate = $('#filterCreatedDate').val();
+                var dueDate = $('#filterDueDate').val();
+                var status = $('#filterStatus').val();
+                var sortBy = $('#filterSort').val();
+            
+            function formatDateDMYToYMD(dateStr) {
+            // Converts "21-01-2026" -> "2026-01-21"
+            var parts = dateStr.split('-'); // ["21","01","2026"]
+            if(parts.length === 3) {
+                return parts[2] + '-' + parts[1] + '-' + parts[0];
+            }
+            return dateStr;
+            }    
+            table.rows().every(function() {
+            var row = this.node();
+            var rowCreated = formatDateDMYToYMD($(row).find('td:eq(3)').text().trim()); // Created Date
+            var rowDue = formatDateDMYToYMD($(row).find('td:eq(4)').text().trim());     // Due Date
+            var rowStatus = $(row).find('td:eq(7)').text().trim();
+
+            var show = true;
+
+            if(createdDate && rowCreated !== createdDate) show = false;
+            if(dueDate && rowDue !== dueDate) show = false;
+            if(status && rowStatus !== status) show = false;
+
+            if(show) $(row).show(); else $(row).hide();
+        });
+
+        // Optional: Sort table
+        if(sortBy === 'priority') table.order([6, 'asc']).draw();   // Priority column
+        else if(sortBy === 'due_date') table.order([4, 'asc']).draw(); // Due Date column
+        else table.order([3, 'asc']).draw(); // Created Date
+    }
+
+    $('#filterCreatedDate, #filterDueDate, #filterStatus, #filterSort').on('change', filterTable);
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    var table = $('.datatable').DataTable();
+
+    // Make filterTable global
+    window.filterTable = function() {
+        var createdDate = $('#filterCreatedDate').val();
+        var dueDate = $('#filterDueDate').val();
+        var status = $('#filterStatus').val();
+        var sortBy = $('#filterSort').val();
+
+        function formatDateDMYToYMD(dateStr) {
+            var parts = dateStr.split('-'); // ["21","01","2026"]
+            if(parts.length === 3) {
+                return parts[2] + '-' + parts[1] + '-' + parts[0];
+            }
+            return dateStr;
+        }
+
+        table.rows().every(function() {
+            var row = this.node();
+            var rowCreated = formatDateDMYToYMD($(row).find('td:eq(3)').text().trim()); // Created Date
+            var rowDue = formatDateDMYToYMD($(row).find('td:eq(4)').text().trim());     // Due Date
+            var rowStatus = $(row).find('td:eq(7)').text().trim();
+
+            var show = true;
+            if(createdDate && rowCreated !== createdDate) show = false;
+            if(dueDate && rowDue !== dueDate) show = false;
+            if(status && rowStatus !== status) show = false;
+
+            if(show) $(row).show(); else $(row).hide();
+        });
+
+        // Sort table
+        if(sortBy === 'priority') table.order([6, 'asc']).draw();
+        else if(sortBy === 'due_date') table.order([4, 'asc']).draw();
+        else table.order([3, 'asc']).draw(); // Created Date default
+    };
+
+    // Filter on change
+    $('#filterCreatedDate, #filterDueDate, #filterStatus, #filterSort').on('change', filterTable);
+
+    // Clear All button
+    $('#clearFilters').on('click', function(e) {
+        e.preventDefault();
+        $('#filterCreatedDate').val('');
+        $('#filterDueDate').val('');
+        $('#filterStatus').val('');
+        $('#filterSort').val('created_at'); // reset default sort
+        filterTable(); // refresh table
+    });
+});
 </script>
 
 {{-- Optional CSS Fix --}}
@@ -576,3 +852,5 @@ document.addEventListener('DOMContentLoaded', function() {
     padding: 0.35em 0.5em;
 }
 </style>
+
+

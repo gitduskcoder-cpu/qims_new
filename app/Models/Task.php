@@ -23,6 +23,11 @@ class Task extends Model
         'created_by_id',
     ];
 
+    public function creatorEmployee()
+    {
+    return $this->belongsTo(Employee::class, 'created_by_id');
+    }
+    
    public function employee()
     {
         return $this->belongsTo(Employee::class, 'employee_id');

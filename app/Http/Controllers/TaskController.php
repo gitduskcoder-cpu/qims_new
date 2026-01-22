@@ -17,14 +17,24 @@ class TaskController extends Controller
     public function index()
     {
         if (Auth::guard('web')->check()) {
-            $tasks     = Task::with('employee')->latest()->get();
-            $employees = Employee::all();
-        } else {
-            $tasks     = Task::where('employee_id', Auth::guard('employee')->id())
-                            ->latest()
-                            ->get();
-            $employees = [];
-        }
+
+        $tasks = Task::with(['employee','creatorEmployee'])
+                    ->latest()
+                    ->get();
+
+        // ONLY Managers from employees table
+        $employees = Employee::where('user_role', 'SManager')->get();
+
+    }   
+    else
+    {
+
+        $tasks = Task::where('employee_id', Auth::guard('employee')->id())
+                    ->latest()
+                    ->get();
+
+        $employees = [];
+    }
 
         return view('task.index', compact('tasks', 'employees'));
     }
@@ -59,7 +69,7 @@ class TaskController extends Controller
             ? $request->employee_id
             : Auth::guard('employee')->id();
 
-        $data['status'] = 'Inprogress';
+        $data['status'] = 'Open';
         $data['created_by'] = $isAdmin ? 'admin' : 'employee';
         $data['created_by_id'] = $isAdmin
             ? Auth::id()

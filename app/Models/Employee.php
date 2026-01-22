@@ -116,4 +116,8 @@ public function address()
                     ->where('status', 'active');
     }
 
+    public function scopeManagers($query)
+    {
+    return $query->where('user_role', 'SManager');
+    }
 }

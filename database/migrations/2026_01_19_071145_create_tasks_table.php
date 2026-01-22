@@ -39,7 +39,7 @@ return new class extends Migration
                 'Completed',
                 'Pending',
                 'On-Hold'
-            ])->default('Pending');
+            ])->default('Open');
 
             $table->text('description')->nullable();
 
