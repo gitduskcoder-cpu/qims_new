@@ -16,11 +16,13 @@
                 </div>
             </div>
         </div>
+
         @if (session('success'))
             <div class="alert alert-success">
                 {{ session('success') }}
             </div>
         @endif
+
         <!-- Project Table -->
         <div class="card">
             <div class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3">
@@ -29,11 +31,17 @@
 
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table" id="projectsTable">
+                    <table class="table table-bordered" id="projectsTable">
                         <thead>
-                            <tr>
+                            <tr align = "center">
                                 <th>Project Code</th>
                                 <th>Project Name</th>
+                                <th>Client Name</th>
+                                <th>Yard Location</th>
+                                <th>Representative</th>
+                                <th>Work Order / Date</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
                                 <th>Sub Projects</th>
                                 <th>Action</th>
                             </tr>
@@ -43,6 +51,15 @@
                                 <tr data-id="{{ $project->id }}">
                                     <td>{{ $project->project_code }}</td>
                                     <td>{{ $project->name }}</td>
+                                    <td>{{ $project->client?->company_name ?? '-' }}</td>
+                                    <td>{{ $project->yard}}</td>
+                                    <td>{{ $project->representative?->username ?? '-' }}</td>
+                                    <td>
+                                        {{ $project->work_order_no ?? '-' }}<br>
+                                        {{ $project->work_order_date?->format('d-m-Y') ?? '-' }}
+                                    </td>
+                                    <td>{{ $project->start_date?->format('d-m-Y') ?? '-' }}</td>
+                                    <td>{{ $project->end_date?->format('d-m-Y') ?? '-' }}</td>
                                     <td>
                                         <strong>{{ $project->subProjects->count() }} Sub Project(s)</strong>
                                         @if($project->subProjects->count() > 0)
@@ -52,30 +69,26 @@
                                                 @endforeach
                                             </ul>
                                         @endif
-<td>
-    <div class="d-flex align-items-center gap-2">
-        <!-- VIEW -->
-        <a href="{{ route('projects.show', $project->id) }}" class="text-decoration-none">
-            <i class="ti ti-eye"></i>
-        </a>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <a href="{{ route('projects.show', $project->id) }}" class="text-decoration-none">
+                                                <i class="ti ti-eye"></i>
+                                            </a>
 
-        <!-- EDIT -->
-        <a href="{{ route('projects.edit', $project->id) }}" class="text-decoration-none">
-            <i class="ti ti-edit"></i>
-        </a>
+                                            <a href="{{ route('projects.edit', $project->id) }}" class="text-decoration-none">
+                                                <i class="ti ti-edit"></i>
+                                            </a>
 
-        <!-- DELETE -->
-        <form method="POST" action="{{ route('projects.destroy', $project->id) }}" class="m-0 p-0">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="border-0 bg-transparent p-0 delete-btn">
-                <i class="ti ti-trash"></i>
-            </button>
-        </form>
-    </div>
-</td>
-
-
+                                            <form method="POST" action="{{ route('projects.destroy', $project->id) }}" class="m-0 p-0">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="border-0 bg-transparent p-0 delete-btn">
+                                                    <i class="ti ti-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -88,13 +101,14 @@
 </div>
 
 @include('footer')
+
 <script>
 $(document).ready(function() {
     $('#projectsTable').DataTable({
         responsive: true,
         autoWidth: false,
         columnDefs: [
-            { orderable: false, targets: 3 }
+            { orderable: false, targets: 8 } // Action column
         ]
     });
 });

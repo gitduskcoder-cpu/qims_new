@@ -32,4 +32,9 @@ class Task extends Model
     {
         return $this->belongsTo(Employee::class, 'employee_id');
     }
+
+    public function histories()
+{
+    return $this->hasMany(TaskHistory::class, 'task_id');
+}
 }

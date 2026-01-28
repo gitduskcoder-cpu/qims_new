@@ -40,7 +40,7 @@
             </div>
              <div class="card-body p-0">
                  <div class="custom-datatable-filter table-responsive">
-                     <table class="table datatable table-bordered" data-page-length="50" cellpadding="5" cellspacing="0">
+                     <table class="table datatable table-bordered" data-page-length="100" cellpadding="5" cellspacing="0">
                          <thead>
                              <tr>
                                  <th>RELATED TO</th>

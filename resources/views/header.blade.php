@@ -1495,13 +1495,26 @@
 						<li>
 							<ul>
 								<li>
-									<a href="#">
+									<a href="{{route('clients.index')}}">
 										<i class="ti ti-users-group"></i><span>Clients</span>
 									</a>
 								</li>
+                                <li>
+									<a href="{{route('yards.index')}}">
+										<i class="ti ti-users-group"></i><span>Yard</span>
+									</a>
+								</li>
 							
-								<li><a href="{{route('task.index')}}"><i class="ti ti-file-check"></i><span>Task Management</span></a></li>
-								
+								<li class="submenu">
+									<a href="javascript:void(0);">
+										<i class="ti ti-box"></i><span>Task Management</span>
+										<span class="menu-arrow"></span>
+									</a>
+                                    <ul>
+                                <li><a href="{{route('task.index')}}"><i class="ti ti-file-check"></i><span>Task Entry</span></a></li>
+                                <li><a href="{{ route('task.history') }}"><i class="ti ti-history me-2"></i><span> Task History</span></a></li>
+                                    </ul>
+                                </li>    
 								<li class="submenu">
 									<a href="javascript:void(0);">
 										<i class="ti ti-box"></i><span>Projects</span>

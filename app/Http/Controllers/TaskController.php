@@ -7,7 +7,7 @@ use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
-use App\Helpers\TaskHelper; // ✅ Import helper
+use App\Helpers\TaskHelper;
 
 class TaskController extends Controller
 {
@@ -17,24 +17,18 @@ class TaskController extends Controller
     public function index()
     {
         if (Auth::guard('web')->check()) {
+            $tasks = Task::with(['employee', 'creatorEmployee'])
+                        ->latest()
+                        ->get();
 
-        $tasks = Task::with(['employee','creatorEmployee'])
-                    ->latest()
-                    ->get();
+            $employees = Employee::where('user_role', 'SManager')->get();
+        } else {
+            $tasks = Task::where('employee_id', Auth::guard('employee')->id())
+                        ->latest()
+                        ->get();
 
-        // ONLY Managers from employees table
-        $employees = Employee::where('user_role', 'SManager')->get();
-
-    }   
-    else
-    {
-
-        $tasks = Task::where('employee_id', Auth::guard('employee')->id())
-                    ->latest()
-                    ->get();
-
-        $employees = [];
-    }
+            $employees = [];
+        }
 
         return view('task.index', compact('tasks', 'employees'));
     }
@@ -61,10 +55,6 @@ class TaskController extends Controller
 
         $data = $request->validate($rules);
 
-        if (!$data) {
-            throw ValidationException::withMessages(['message' => 'Validation failed']);
-        }
-
         $data['employee_id'] = $isAdmin
             ? $request->employee_id
             : Auth::guard('employee')->id();
@@ -77,8 +67,8 @@ class TaskController extends Controller
 
         $task = Task::create($data);
 
-        // ✅ Log task creation
-        TaskHelper::logHistory($task);
+        // Log creation
+        TaskHelper::logHistory($task, 'created', 'Task created');
 
         return redirect()->back()->with('success', 'Task created');
     }
@@ -91,9 +81,8 @@ class TaskController extends Controller
         $task = Task::findOrFail($id);
         $employeeId = Auth::guard('employee')->id();
 
-        // ---------------- ADMIN ----------------
+        // --------- ADMIN ---------
         if (Auth::guard('web')->check()) {
-
             $data = $request->validate([
                 'title'       => 'required',
                 'category'    => 'required',
@@ -105,19 +94,15 @@ class TaskController extends Controller
                 'description' => 'nullable',
             ]);
 
-            if (!$data) {
-                throw ValidationException::withMessages(['message' => 'Validation failed']);
-            }
-
             $task->update($data);
 
-            // ✅ Log task update
-            TaskHelper::logHistory($task);
+            TaskHelper::logHistory($task, 'updated', 'Task updated by ' . ($isAdmin ? 'admin' : 'employee'));
+
 
             return back()->with('success', 'Task updated');
         }
 
-        // ---------------- EMPLOYEE ----------------
+        // --------- EMPLOYEE ---------
         if ($task->employee_id !== $employeeId) {
             abort(403);
         }
@@ -129,19 +114,14 @@ class TaskController extends Controller
                 'description' => 'nullable|string',
             ]);
 
-            if (!$data) {
-                throw ValidationException::withMessages(['message' => 'Validation failed']);
-            }
-
             $task->update($data);
 
-            // ✅ Log task update
-            TaskHelper::logHistory($task);
+            TaskHelper::logHistory($task, 'updated', 'Task updated by employee');
 
             return back()->with('success', 'Task updated');
         }
 
-        // Task created by same employee → can update everything
+        // Task created by employee → can update everything
         if ($task->created_by === 'employee' && $task->created_by_id === $employeeId) {
             $data = $request->validate([
                 'title'       => 'required',
@@ -153,14 +133,9 @@ class TaskController extends Controller
                 'description' => 'nullable',
             ]);
 
-            if (!$data) {
-                throw ValidationException::withMessages(['message' => 'Validation failed']);
-            }
-
             $task->update($data);
 
-            // ✅ Log task update
-            TaskHelper::logHistory($task);
+            TaskHelper::logHistory($task, 'updated', 'Task updated by employee');
 
             return back()->with('success', 'Task updated');
         }
@@ -175,16 +150,20 @@ class TaskController extends Controller
     {
         $task = Task::findOrFail($id);
 
+        // Admin can delete any task
         if (Auth::guard('web')->check()) {
+            TaskHelper::logHistory($task, 'deleted', 'Task deleted by admin');
             $task->delete();
             return back()->with('success', 'Task deleted');
         }
 
+        // Employee can delete own tasks
         if (
             Auth::guard('employee')->check() &&
             $task->created_by === 'employee' &&
             $task->created_by_id === Auth::guard('employee')->id()
         ) {
+            TaskHelper::logHistory($task, 'deleted', 'Task deleted by employee');
             $task->delete();
             return back()->with('success', 'Task deleted');
         }

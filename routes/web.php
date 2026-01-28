@@ -27,6 +27,11 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\AttendanceController;
 
 use App\Http\Controllers\ProductionEntryController;
+use App\Http\Controllers\TaskHistoryController;
+use App\Http\Controllers\ClientController;
+use App\Http\Controllers\YardController;
+
+
 
 Route::get('/login', [LoginController::class, 'showloginForm'])->name('login.form');
 Route::post('/login', [LoginController::class, 'login'])->name('login');
@@ -175,6 +180,9 @@ Route::delete('/holidays/{holiday}', [HolidayController::class, 'destroy'])->nam
 // Route::delete('/task/{id}/destroy', [TaskController::class, 'destroy'])->name('task.destroy');
 
 Route::resource('task', TaskController::class)->except(['show']);
+Route::middleware(['auth:web'])->group(function() {
+    Route::get('task/history', [TaskHistoryController::class, 'index'])->name('task.history');
+});
 
     
 Route::get('/shift-allocations', [ShiftAllocationController::class, 'index'])->name('shift.allocation');
@@ -182,7 +190,7 @@ Route::post('/shift-allocations/store', [ShiftAllocationController::class, 'stor
 Route::get('/shift-allocations/{id}/edit', [ShiftAllocationController::class, 'edit'])->name('shift.allocation.edit');
 Route::post('/shift-allocations/{id}/update', [ShiftAllocationController::class, 'update'])->name('shift.allocation.update');
 
-Route::resource('projects', ProjectController::class);
+
 
 Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
 Route::post('/attendance/{attendance}/update-status', 
@@ -197,11 +205,24 @@ Route::prefix('production')->group(function () {
     Route::post('/{id}/delete', [ProductionEntryController::class, 'destroy']);
     
 });
-Route::get('projects/{project}/sub-projects', function ($projectId) {
-        return \App\Models\SubProject::where('project_id', $projectId)
+
+Route::middleware(['auth'])->group(function () {
+    Route::resource('clients', ClientController::class);
+});
+
+Route::get('projects/{project}/sub-projects', function ($projectId) {return \App\Models\SubProject::where('project_id', $projectId)
             ->select('id','sub_project_code','name','description')
             ->get();
-    });
+});
+Route::get('/projects/yards-by-client', [ProjectController::class, 'yardsByClient'])->name('projects.yardsByClient');
+Route::resource('projects', ProjectController::class);
+
+Route::middleware(['auth'])->group(function () {
+Route::resource('yards', YardController::class);
+});
+
+
+
 
 Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
 });
@@ -230,6 +251,12 @@ Route::prefix('user/employee')->group(function() {
 
     Route::delete('/tasks/{id}', [TaskController::class, 'destroy'])
             ->name('employee.tasks.destroy');
+     
+     Route::middleware(['auth:employee'])->group(function() {
+    Route::get('employee/tasks/history', [TaskHistoryController::class, 'index'])->name('employee.tasks.history');
+});       
+
+     
 
        // Route::get('/logout', [EmployeeAuthController::class, 'logout'])->name('employee.logout');
     });
