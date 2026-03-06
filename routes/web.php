@@ -352,3 +352,4 @@ Route::prefix('user/employee')->group(function() {
        // Route::get('/logout', [EmployeeAuthController::class, 'logout'])->name('employee.logout');
     });
 });
+
