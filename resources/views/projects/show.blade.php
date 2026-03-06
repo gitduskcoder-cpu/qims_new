@@ -40,7 +40,7 @@
             </div>
             <div class="col-md-4 mb-2">
                 <strong>Yard:</strong>
-                <span>{{ $project->yard ?? '-' }}</span>
+                <span>{{ $project->yard?->yard_name ?? '-' }}</span>
             </div>
             <div class="col-md-4 mb-2">
                 <strong>Representative:</strong>
@@ -77,17 +77,28 @@
                     <table class="table table-bordered">
                         <thead>
                             <tr>
+                                <th>Line No</th>
                                 <th>Sub Project Code</th>
                                 <th>Name</th>
-                                <th>Description</th>
+                                <!-- <th>Description</th> -->
+                                <th>QTY</th>
+                                <th>UOM</th>
+                                <th>Unit Price</th>
+                                <th>Amount</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($project->subProjects as $sub)
                                 <tr>
+                                    <td>{{ $sub->line_no}}</td>
                                     <td>{{ $sub->sub_project_code }}</td>
                                     <td>{{ $sub->name }}</td>
-                                    <td>{{ $sub->description ?? '-' }}</td>
+                                    <!-- <td>{{ $sub->description ?? '-' }}</td> -->
+                                    <td>{{ $sub->qty}}</td>
+                                    <td>{{ $sub->uom}}</td>
+                                    <td>{{ $sub->unit_price}}</td>
+                                    <td>{{ $sub->amount}}</td>
+                                    <!-- <td>{{ $sub->amount}}</td> -->
                                 </tr>
                             @empty
                                 <tr>

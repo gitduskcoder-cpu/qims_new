@@ -20,4 +20,8 @@ class Yard extends Model
     {
         return $this->belongsTo(Client::class);
     }
+    public function projects()
+    {
+        return $this->hasMany(Project::class);
+    }
 }

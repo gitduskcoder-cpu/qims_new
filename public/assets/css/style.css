@@ -30,6 +30,7 @@ img {
   outline: none;
 }
 
+
 button {
   -webkit-transition: all 0.5s ease;
   -ms-transition: all 0.5s ease;
@@ -28359,4 +28360,28 @@ span.flatpickr-weekday {
 
 .btn-primary:hover {
   background-color: #3957d4;
+}
+
+.cell-loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.cell-loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    width: 16px;
+    height: 16px;
+    margin-top: -8px;
+    border: 2px solid #ccc;
+    border-top: 2px solid #007bff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
 }

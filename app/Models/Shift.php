@@ -6,29 +6,27 @@ use Illuminate\Database\Eloquent\Model;
 
 class Shift extends Model
 {
-    protected $table = 'shifts';
-
     protected $fillable = [
         'shift_name',
-        'total_hours',
-        'mandatory_hours',
+        'shift_type',
         'in_time',
         'out_time',
+
+        // ✅ calculated values
         'normal_hours',
         'ot_hours',
+
+        // optional / config
         'break_hours',
+        'half_day_cutoff_time',
+        'is_night_shift',
+        'status',
     ];
 
-    /**
-     * Cast attributes to correct types
-     */
     protected $casts = [
-        'in_time' => 'datetime:H:i',
-        'out_time' => 'datetime:H:i',
-        'total_hours' => 'integer',
-        'mandatory_hours' => 'integer',
-        'normal_hours' => 'integer',
-        'ot_hours' => 'integer',
-        'break_hours' => 'integer',
+        'normal_hours' => 'float',
+        'ot_hours'     => 'float',
+        'break_hours'  => 'float',
+        'is_night_shift' => 'boolean',
     ];
 }

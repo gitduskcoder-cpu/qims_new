@@ -13,10 +13,20 @@ class TaskActivity extends Model
         'related_to',
         'description',
         'input_field',
-        'status', // ✅ MUST BE HERE
+        'status',
+        'calculate',
+        'core',
+        'frequency',
+        'frequency_date',
+        'weightage'
     ];
 
-   
+    /*
+    |--------------------------------------------------------------------------
+    | Relationships
+    |--------------------------------------------------------------------------
+    */
+
     public function employee()
     {
         return $this->belongsTo(Employee::class, 'user_id', 'id');
@@ -27,10 +37,15 @@ class TaskActivity extends Model
         return $this->hasMany(ManagerActivity::class, 'task_id');
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Latest Activity (Correct Version)
+    |--------------------------------------------------------------------------
+    */
+
     public function latestManagerActivity()
     {
         return $this->hasOne(ManagerActivity::class, 'task_id')
-                    ->latest('date');
+            ->latest('activity_date');
     }
-    
 }

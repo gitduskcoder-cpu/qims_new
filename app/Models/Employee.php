@@ -120,4 +120,19 @@ public function address()
     {
     return $query->where('user_role', 'SManager');
     }
+    // Projects where the user is the Project Managers
+    public function managedProjects()
+    {
+        return $this->hasMany(Project::class, 'project_managers');
+    }
+
+    // Projects where the user is a team members
+    public function memberProjects()
+    {
+        return $this->belongsToMany(Project::class, 'project_members');
+    }
+    public function shiftAllocations()
+    {
+        return $this->hasMany(ShiftAllocation::class);
+    }
 }

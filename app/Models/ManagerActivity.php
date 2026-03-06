@@ -13,6 +13,8 @@ class ManagerActivity extends Model
         'user_id',
         'activity_date',
         'status',
+        'completion_percentage',
+        'score'
     ];
 
     protected $casts = [

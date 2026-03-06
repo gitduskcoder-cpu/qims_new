@@ -5,181 +5,229 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Models\Client;
 use App\Models\Employee;
+use App\Models\Yard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use App\Models\Yard;
 
 class ProjectController extends Controller
 {
-            public function index()
-            {
-                if (Auth::guard('web')->check()) {
+    private const STATUSES = [
+        'Not Yet Started',
+        'In Progress',
+        'On Hold',
+        'Pending',
+        'Completed',
+        'Canceled',
+    ];
 
-                    // Admin
-                    $projects = Project::with(['subProjects', 'client', 'representative'])
-                                        ->latest()
-                                        ->get();
+    public function index()
+    {
+        $projectsQuery = Project::with([
+            'subProjects', 'client', 'yard', 'representative', 'members'
+        ])->latest();
 
-                    $employees = Employee::where('user_role', 'PManager')->get();
+        if (!Auth::guard('web')->check()) {
+            $projectsQuery->where('representative_id', Auth::guard('employee')->id());
+        }
 
-                } else {
-
-                    // Employee
-                    $projects = Project::with(['subProjects', 'client', 'representative'])
-                                        ->where('representative_id', Auth::guard('employee')->id())
-                                        ->latest()
-                                        ->get();
-
-                    $employees = [];
-                }
-
-                Project::with(['client', 'yard', 'representative'])->get();
-
-                return view('projects.index', compact('projects', 'employees'));
-            }
-
-            public function create()
-            {
-                $clients = Client::all();
-
-                $employees = Employee::where('user_role', 'PManager')->get();
-                $yards = [];
-
-                return view('projects.create', compact('clients', 'employees','yards'));
-            }
-
-   
-            public function store(Request $request)
-            {
-                $request->validate([
-                    'project_code' => 'required|unique:projects,project_code',
-                    'name' => 'required',
-                    'description' => 'nullable|string',
-                    'client_id' => 'required|exists:clients,id',
-                    'yard_id' => 'nullable|exists:yards,id',
-                    'representative_id' => 'nullable|exists:employees,id',
-                    'work_order_no' => 'nullable|string|max:100',
-                    'work_order_date' => 'nullable|date',
-                    'start_date' => 'nullable|date',
-                    'end_date' => 'nullable|date',
-                    'sub_projects' => 'nullable|array',
-                    'sub_projects.*.sub_project_code' => 'nullable',
-                    'sub_projects.*.name' => 'nullable',
-                ]);
-
-        DB::transaction(function () use ($request) {
-            $project = Project::create([
-                'project_code' => $request->project_code,
-                'name' => $request->name,
-                'description' => $request->description,
-                'client_id' => $request->client_id,
-                'yard_id' => $request->yard_id,
-                'representative_id' => $request->representative_id,
-                'work_order_no' => $request->work_order_no,
-                'work_order_date' => $request->work_order_date,
-                'start_date' => $request->start_date,
-                'end_date' => $request->end_date,
-            ]);
-
-
-            if ($request->filled('sub_projects')) {
-                foreach ($request->sub_projects as $sub) {
-                    if (!empty($sub['sub_project_code'])) {
-                        $project->subProjects()->create($sub);
-                    }
-                }
-            }
-        });
-
-        return redirect()->route('projects.index')
-            ->with('success', 'Project created successfully.');
+        $projects = $projectsQuery->get();
+        return view('projects.index', compact('projects'));
     }
 
+    public function create()
+    {
+        $clients = Client::all();
+        $employees = Employee::all();
+        $yards = [];
+        return view('projects.create', compact('clients', 'employees', 'yards'));
+    }
+
+    public function store(Request $request)
+{
+    $request->validate([
+        'project_code' => 'required|unique:projects,project_code',
+        'name' => 'required',
+        'description' => 'nullable|string',
+        'client_id' => 'required|exists:clients,id',
+        'yard_id' => 'nullable|exists:yards,id',
+        'representative_id' => 'nullable|exists:employees,id',
+        'work_order_no' => 'nullable|string|max:100',
+        'work_order_date' => 'nullable|date',
+        'start_date' => 'nullable|date',
+        'end_date' => 'nullable|date',
+        'status' => 'required|in:Not Yet Started,In Progress,On Hold,Pending,Completed,Canceled',
+        'sub_projects' => 'nullable|array',
+        'sub_projects.*.sub_project_code' => 'nullable|string',
+        'sub_projects.*.name' => 'nullable|string',
+        'sub_projects.*.line_no' => 'nullable|integer',
+        'sub_projects.*.qty' => 'nullable|numeric|min:0',
+        'sub_projects.*.uom' => 'nullable|string|max:50',
+        'sub_projects.*.unit_price' => 'nullable|numeric|min:0',
+        'members_input' => 'nullable|string',
+        'leaders_input' => 'nullable|string',
+        'project_managers_input' => 'nullable|string',
+    ]);
+
+    DB::transaction(function () use ($request) {
+
+        // Create Project
+        $project = Project::create([
+            'project_code'      => $request->project_code,
+            'name'              => $request->name,
+            'description'       => $request->description,
+            'client_id'         => $request->client_id,
+            'yard_id'           => $request->yard_id,
+            'representative_id' => $request->representative_id,
+            'work_order_no'     => $request->work_order_no,
+            'work_order_date'   => $request->work_order_date,
+            'start_date'        => $request->start_date,
+            'end_date'          => $request->end_date,
+            'status'            => $request->status,
+        ]);
+
+        // Sub-projects
+        if ($request->filled('sub_projects')) {
+            foreach ($request->sub_projects as $sub) {
+                if (empty($sub['sub_project_code'])) continue;
+                $sub['amount'] = ($sub['qty'] ?? 0) * ($sub['unit_price'] ?? 0);
+                $project->subProjects()->create($sub);
+            }
+        }
+
+        // Sync Members / Leaders / Managers
+        $project->members()->sync([]); // clear existing
+
+        $syncRole = function($input, $role) use ($project) {
+            if (!$input) return;
+            $users = array_map('trim', explode(',', $input));
+            $ids = Employee::whereIn('username', $users)->pluck('id')->toArray();
+            if ($ids) {
+                $project->members()->syncWithPivotValues($ids, ['role' => $role], false);
+            }
+        };
+
+        $syncRole($request->members_input, 'Employee');
+        $syncRole($request->leaders_input, 'Supervisor');
+        $syncRole($request->project_managers_input, 'SManager');
+
+    });
+
+    return redirect()->route('projects.index')->with('success', 'Project created successfully.');
+}
     public function show(Project $project)
     {
-        $project->load(['subProjects', 'client', 'representative']);
+        $project->load(['subProjects','client','yard','representative','members']);
         return view('projects.show', compact('project'));
     }
 
     public function edit(Project $project)
     {
-        $project->load(['subProjects', 'client', 'representative']);
+        $project->load(['subProjects','client','yard','representative','members']);
         $clients = Client::all();
-        
-        $employees = Employee::where('user_role', 'PManager')->get();
+        $employees = Employee::all();
         $yards = Yard::where('client_id', $project->client_id)->get();
-
-        return view('projects.edit', compact(
-            'project',
-            'clients',
-            'employees',
-            'yards'
-        ));
+        return view('projects.edit', compact('project','clients','employees','yards'));
     }
 
-    public function update(Request $request, Project $project)
-    {
-        $request->validate([
-            'project_code' => 'required',
-            'name' => 'required',
-            'description' => 'nullable|string',
-            'client_id' => 'required|exists:clients,id',
-            'yard_id'=> 'nullable|exists:yards,id',
-            'representative_id' => 'nullable|exists:employees,id',
-            'work_order_no' => 'nullable|string|max:100',
-            'work_order_date' => 'nullable|date',
-            'start_date' => 'nullable|date',
-            'end_date' => 'nullable|date',
-            'sub_projects' => 'nullable|array',
+   public function update(Request $request, Project $project)
+{
+    $request->validate([
+        'project_code' => 'required|unique:projects,project_code,' . $project->id,
+        'name' => 'required',
+        'description' => 'nullable|string',
+        'client_id' => 'required|exists:clients,id',
+        'yard_id' => 'nullable|exists:yards,id',
+        'representative_id' => 'nullable|exists:employees,id',
+        'work_order_no' => 'nullable|string|max:100',
+        'work_order_date' => 'nullable|date',
+        'start_date' => 'nullable|date',
+        'end_date' => 'nullable|date',
+        'status' => 'required|in:Not Yet Started,In Progress,On Hold,Pending,Completed,Canceled',
+        'sub_projects' => 'nullable|array',
+        'sub_projects.*.sub_project_code' => 'nullable|string',
+        'sub_projects.*.name' => 'nullable|string',
+        'sub_projects.*.line_no' => 'nullable|integer',
+        'sub_projects.*.qty' => 'nullable|numeric|min:0',
+        'sub_projects.*.uom' => 'nullable|string|max:50',
+        'sub_projects.*.unit_price' => 'nullable|numeric|min:0',
+        'members_input' => 'nullable|string',
+        'leaders_input' => 'nullable|string',
+        'project_managers_input' => 'nullable|string',
+    ]);
+
+    DB::transaction(function () use ($request, $project) {
+
+        // Update project details
+        $project->update([
+            'project_code'      => $request->project_code,
+            'name'              => $request->name,
+            'description'       => $request->description,
+            'client_id'         => $request->client_id,
+            'yard_id'           => $request->yard_id,
+            'representative_id' => $request->representative_id,
+            'work_order_no'     => $request->work_order_no,
+            'work_order_date'   => $request->work_order_date,
+            'start_date'        => $request->start_date,
+            'end_date'          => $request->end_date,
+            'status'            => $request->status,
         ]);
 
-        DB::transaction(function () use ($request, $project) {
-
-            $project->update($request->only([
-                'project_code',
-                'name',
-                'description',
-                'client_id',
-                'yard_id' => $request->yard_id,
-                'representative_id',
-                'work_order_no',
-                'work_order_date',
-                'start_date',
-                'end_date',
-            ]));
-
-            $project->subProjects()->delete();
-
-            if ($request->filled('sub_projects')) {
-                foreach ($request->sub_projects as $sub) {
-                    if (!empty($sub['sub_project_code'])) {
-                        $project->subProjects()->create($sub);
-                    }
-                }
+        // Sub-projects: delete existing and recreate
+        $project->subProjects()->delete();
+        if ($request->filled('sub_projects')) {
+            foreach ($request->sub_projects as $sub) {
+                if (empty($sub['sub_project_code'])) continue;
+                $sub['amount'] = ($sub['qty'] ?? 0) * ($sub['unit_price'] ?? 0);
+                $project->subProjects()->create($sub);
             }
-        });
+        }
 
-        return redirect()->route('projects.index')
-            ->with('success', 'Project updated successfully.');
+        // Sync Members / Leaders / Managers
+        $project->members()->sync([]); // clear existing
+
+        $syncRole = function($input, $role) use ($project) {
+            if (!$input) return;
+            $users = array_map('trim', explode(',', $input));
+            $ids = Employee::whereIn('username', $users)->pluck('id')->toArray();
+            if ($ids) {
+                $project->members()->syncWithPivotValues($ids, ['role' => $role], false);
+            }
+        };
+
+        $syncRole($request->members_input, 'Employee');
+        $syncRole($request->leaders_input, 'Supervisor');
+        $syncRole($request->project_managers_input, 'SManager');
+
+    });
+
+    return redirect()->route('projects.index')->with('success', 'Project updated successfully.');
+}
+    public function markCompleted(Project $project)
+    {
+        $project->update(['status' => 'Completed']);
+        return redirect()->route('projects.index')->with('success', 'Project marked as Completed.');
     }
 
     public function destroy(Project $project)
     {
-        $project->delete();
-        return redirect()->route('projects.index')
-            ->with('success', 'Project deleted successfully.');
+        try {
+            $project->delete();
+            return redirect()->route('projects.index')->with('success', 'Project deleted successfully.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            if ($e->getCode() == 23000) {
+                return redirect()->route('projects.index')
+                    ->with('error', 'Cannot delete this project. Production entries already exist.');
+            }
+            throw $e;
+        }
     }
 
     public function yardsByClient(Request $request)
     {
-        $client_id = $request->client_id;
-
-        if ($client_id) {
-            $yards = Yard::where('client_id', $client_id)->get(['id','yard_name']);
-        } else {
-            $yards = collect(); // empty collection
-        }
+        $yards = $request->client_id
+            ? Yard::where('client_id', $request->client_id)->get(['id','yard_name'])
+            : collect();
 
         return response()->json($yards);
     }

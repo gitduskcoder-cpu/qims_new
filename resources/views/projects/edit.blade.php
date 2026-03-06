@@ -38,18 +38,21 @@
                 <div class="card-body">
                     <div class="row">
 
+                        <!-- Project Code -->
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Project Code <span class="text-danger">*</span></label>
                             <input type="text" name="project_code" class="form-control"
                                    value="{{ old('project_code', $project->project_code) }}" required>
                         </div>
 
+                        <!-- Project Name -->
                         <div class="col-md-8 mb-3">
                             <label class="form-label">Project Name <span class="text-danger">*</span></label>
                             <input type="text" name="name" class="form-control"
                                    value="{{ old('name', $project->name) }}" required>
                         </div>
 
+                        <!-- Description -->
                         <div class="col-md-12 mb-3">
                             <label class="form-label">Description</label>
                             <textarea name="description" class="form-control" rows="3">{{ old('description', $project->description) }}</textarea>
@@ -58,28 +61,27 @@
                         <!-- Client -->
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Client <span class="text-danger">*</span></label>
-                            <select name="client_id" class="form-control" required>
+                            <select name="client_id" id="client_id" class="form-control" required>
                                 <option value="">Select Client</option>
                                 @foreach($clients as $client)
-                                    <option value="{{ $client->id }}" {{ old('client_id', $project->client_id) == $client->id ? 'selected' : '' }}>
+                                    <option value="{{ $client->id }}" {{ $project->client_id == $client->id ? 'selected' : '' }}>
                                         {{ $client->company_name }}
                                     </option>
                                 @endforeach
                             </select>
                         </div>
 
-                        <!-- Yards -->
+                        <!-- Yard -->
                         <div class="col-md-4 mb-3">
-                        <label class="form-label">Yard Name<span class="text-danger">*</span></label>
-                        <select name="yard_id" id="yardSelect" class="form-control">
-                            <option value="">Select Yard</option>
-                            @foreach($yards as $yard)
-                                <option value="{{ $yard->id }}"
-                                    {{ $project->yard_id == $yard->id ? 'selected' : '' }}>
-                                    {{ $yard->yard_name }}
-                                </option>
-                            @endforeach
-                        </select>
+                            <label class="form-label">Yard Name <span class="text-danger">*</span></label>
+                            <select name="yard_id" id="yardSelect" class="form-control" required>
+                                <option value="">Select Yard</option>
+                                @foreach($yards as $yard)
+                                    <option value="{{ $yard->id }}" {{ $project->yard_id == $yard->id ? 'selected' : '' }}>
+                                        {{ $yard->yard_name }}
+                                    </option>
+                                @endforeach
+                            </select>
                         </div>
 
                         <!-- Representative -->
@@ -127,46 +129,105 @@
                 </div>
             </div>
 
-            <!-- Sub Projects -->
-            <div class="card">
-                <div class="card-header d-flex justify-content-between">
-                    <h5>Sub Projects</h5>
-                    <button type="button" class="btn btn-sm btn-primary" id="addSub">
+                        <!-- ================= Sub Projects ================= -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0">Sub Projects</h5>
+                    <button type="button" class="btn btn-primary btn-sm" id="addRow">
                         <i class="ti ti-plus"></i> Add Sub Project
                     </button>
                 </div>
-                <div class="card-body" id="subWrapper">
-                    @foreach($project->subProjects as $i => $sub)
-                        <div class="row sub-row mb-2">
-                            <div class="col-md-3">
-                                <input type="text" name="sub_projects[{{ $i }}][sub_project_code]"
-                                       value="{{ old("sub_projects.$i.sub_project_code", $sub->sub_project_code) }}"
-                                       class="form-control" required>
-                            </div>
-                            <div class="col-md-4">
-                                <input type="text" name="sub_projects[{{ $i }}][name]"
-                                       value="{{ old("sub_projects.$i.name", $sub->name) }}"
-                                       class="form-control" required>
-                            </div>
-                            <div class="col-md-4">
-                                <input type="text" name="sub_projects[{{ $i }}][description]"
-                                       value="{{ old("sub_projects.$i.description", $sub->description) }}"
-                                       class="form-control">
-                            </div>
-                            <div class="col-md-1">
-                                <button type="button" class="btn btn-danger removeSub">
-                                    <i class="ti ti-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
 
-            <!-- Submit -->
-            <div class="text-end mt-3">
-                <button type="submit" class="btn btn-success">Update Project</button>
-            </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="subProjectTable">
+                        <thead>
+                            <tr>
+                                <th width="10%">Line No</th>
+                                <th width="10%">Sub Project Code</th>
+                                <th width="25%">Name</th>
+                                <th width="10%">Qty</th>
+                                <th width="10%">UOM</th>
+                                <th>Unit Price</th>
+                                <th>Amount</th>
+                                <th width="5%">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                        @foreach($project->subProjects as $i => $sub)
+                            <tr>
+                                <td>
+                                    <input type="number"
+                                        name="sub_projects[{{ $i }}][line_no]"
+                                        value="{{ old("sub_projects.$i.line_no", $sub->line_no) }}"
+                                        class="form-control">
+                                </td>
+
+                                <td>
+                                    <input type="text"
+                                        name="sub_projects[{{ $i }}][sub_project_code]"
+                                        value="{{ old("sub_projects.$i.sub_project_code", $sub->sub_project_code) }}"
+                                        class="form-control">
+                                </td>
+
+                                <td>
+                                    <input type="text"
+                                        name="sub_projects[{{ $i }}][name]"
+                                        value="{{ old("sub_projects.$i.name", $sub->name) }}"
+                                        class="form-control"
+                                        required>
+                                </td>
+
+                                <td>
+                                    <input type="number" step="0.01"
+                                        name="sub_projects[{{ $i }}][qty]"
+                                        value="{{ old("sub_projects.$i.qty", $sub->qty) }}"
+                                        class="form-control qty">
+                                </td>
+
+                                <td>
+                                    <select name="sub_projects[{{ $i }}][uom]" class="form-control">
+                                        <option value="">UOM</option>
+                                        @foreach(['Nos','PCs','Kg','Ton','Mtr'] as $uom)
+                                            <option value="{{ $uom }}"
+                                                {{ old("sub_projects.$i.uom", $sub->uom) == $uom ? 'selected' : '' }}>
+                                                {{ $uom }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </td>
+
+                                <td>
+                                    <input type="number" step="0.01"
+                                        name="sub_projects[{{ $i }}][unit_price]"
+                                        value="{{ old("sub_projects.$i.unit_price", $sub->unit_price) }}"
+                                        class="form-control unit_price">
+                                </td>
+
+                                <td>
+                                    <input type="text"
+                                        name="sub_projects[{{ $i }}][amount]"
+                                        value="{{ old("sub_projects.$i.amount", $sub->amount) }}"
+                                        class="form-control amount"
+                                        readonly>
+                                </td>
+
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-danger btn-sm removeRow">
+                                        <i class="ti ti-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        @endforeach
+
+                        </tbody>
+                    </table>
+                </div>
+                        <!-- Submit -->
+                        <div class="text-end mt-3">
+                            <button type="submit" class="btn btn-success">
+                                <i class="ti ti-device-floppy me-1"></i> Update Project
+                            </button>
+                        </div>
 
         </form>
     </div>
@@ -176,6 +237,7 @@
 
 <script>
 $(document).ready(function () {
+    // Sub-project dynamic rows
     let index = {{ $project->subProjects->count() }};
 
     $('#addSub').click(function () {
@@ -233,5 +295,77 @@ $(document).ready(function () {
             return false;
         }
     });
+
+    // Client → Yard dynamic dropdown
+    $('#client_id').change(function() {
+        var client_id = $(this).val();
+        $('#yardSelect').html('<option>Loading...</option>');
+
+        if(client_id){
+            $.get("{{ route('projects.yardsByClient') }}", { client_id: client_id }, function(data) {
+                var options = '<option value="">Select Yard</option>';
+                $.each(data, function(i, yard) {
+                    options += `<option value="${yard.id}">${yard.yard_name}</option>`;
+                });
+                $('#yardSelect').html(options);
+
+                // Preselect existing yard if editing
+                $('#yardSelect').val('{{ old('yard_id', $project->yard_id) }}');
+            });
+        } else {
+            $('#yardSelect').html('<option value="">Select Yard</option>');
+        }
+    });
+});
+</script>
+
+<script>
+$(document).ready(function () {
+
+    let rowIndex = {{ $project->subProjects->count() }};
+
+    function calculateAmount(row) {
+        let qty = parseFloat(row.find('.qty').val()) || 0;
+        let price = parseFloat(row.find('.unit_price').val()) || 0;
+        row.find('.amount').val((qty * price).toFixed(2));
+    }
+
+    $('#addRow').click(function () {
+        $('#subProjectTable tbody').append(`
+            <tr>
+                <td><input type="number" name="sub_projects[${rowIndex}][line_no]" class="form-control"></td>
+                <td><input type="text" name="sub_projects[${rowIndex}][sub_project_code]" class="form-control"></td>
+                <td><input type="text" name="sub_projects[${rowIndex}][name]" class="form-control" required></td>
+                <td><input type="number" step="0.01" name="sub_projects[${rowIndex}][qty]" class="form-control qty"></td>
+                <td>
+                    <select name="sub_projects[${rowIndex}][uom]" class="form-control">
+                        <option value="">UOM</option>
+                        <option>Nos</option>
+                        <option>PCs</option>
+                        <option>Kg</option>
+                        <option>Ton</option>
+                        <option>Mtr</option>
+                    </select>
+                </td>
+                <td><input type="number" step="0.01" name="sub_projects[${rowIndex}][unit_price]" class="form-control unit_price"></td>
+                <td><input type="text" name="sub_projects[${rowIndex}][amount]" class="form-control amount" readonly></td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-danger btn-sm removeRow">
+                        <i class="ti ti-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `);
+        rowIndex++;
+    });
+
+    $(document).on('keyup change', '.qty, .unit_price', function () {
+        calculateAmount($(this).closest('tr'));
+    });
+
+    $(document).on('click', '.removeRow', function () {
+        $(this).closest('tr').remove();
+    });
+
 });
 </script>

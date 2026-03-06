@@ -237,6 +237,7 @@
                                  </th>
                                  <th>Emp ID</th>
                                  <th>Name</th>
+                                 <th>Company</th>
                                  <th>Email</th>
                                  <th>Phone</th>
                                  <th>Department</th>
@@ -274,6 +275,7 @@
                                          </div>
                                      </div>
                                  </td>
+                                 <td>{{ $employee->mcompany->name ?? '-' }}</td>
                                  <td>{{ $employee->email }}</td>
                                  <td>{{ $employee->phone }}</td>
                                  <td>

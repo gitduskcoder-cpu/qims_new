@@ -2,29 +2,26 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Builder;
 
 class ShiftAllocation extends Model
 {
-    protected $table = 'shift_allocations';
+    use HasFactory;
 
     protected $fillable = [
-        'employee_id',
-        'shift_id',
-        'status',
-        'effective_date',
+    'employee_id',
+    'shift_id', 
+    'company_id', 
+    'department_id', 
+    'date'
     ];
 
     protected $casts = [
-        'effective_date' => 'date',
+        'date' => 'date',
     ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | Relationships
-    |--------------------------------------------------------------------------
-    */
+    // Relationships
 
     public function employee()
     {
@@ -36,21 +33,13 @@ class ShiftAllocation extends Model
         return $this->belongsTo(Shift::class);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Query Scopes
-    |--------------------------------------------------------------------------
-    */
-
-    // Get active shift allocation
-    public function scopeActive(Builder $query)
+    public function company()
     {
-        return $query->where('status', 'active');
+        return $this->belongsTo(MCompany::class, 'company_id');
     }
 
-    // Get allocations effective on or before a date
-    public function scopeEffectiveOn(Builder $query, $date)
+    public function department()
     {
-        return $query->where('effective_date', '<=', $date);
+        return $this->belongsTo(Department::class);
     }
 }

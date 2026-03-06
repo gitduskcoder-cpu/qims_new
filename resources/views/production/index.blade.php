@@ -1,184 +1,160 @@
 @include('header')
 
 <div class="page-wrapper">
-    <div class="content container-fluid mt-4">
+<div class="content">
 
-        <!-- Page Header -->
-        <div class="d-flex justify-content-between mb-3">
-            <h2>Production Entry</h2>
-            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProduction">
-                <i class="ti ti-circle-plus me-1"></i> Add Production
-            </button>
-        </div>
-
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-
-        <!-- Production Table -->
-        <div class="card">
-            <div class="card-body">
-                <table class="table table-bordered" id="productionTable">
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Employee</th>
-                            <th>Project</th>
-                            <th>Sub Project</th>
-                            <th>Hours</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($productions as $row)
-                            <tr>
-                                <td>{{ \Carbon\Carbon::parse($row->production_date)->format('d-m-Y') }}</td>
-                                <td>{{ $row->employee->username }} -- {{ $row->employee->employee_id }}</td>
-                                <td>{{ $row->project->project_code }}</td>
-                                <td>
-                                    {{ $row->subProject->sub_project_code }}
-                                    - {{ $row->subProject->name }}
-                                </td>
-                                <td>{{ $row->production_hours }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
+<!-- ===================== HEADER ===================== -->
+<div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
+    <div class="my-auto mb-2">
+        <h2 class="mb-1">Production Entry</h2>
+        <p class="text-muted mb-0">Project → Sub Project → Process Wise</p>
     </div>
 </div>
 
-<!-- ================= ADD PRODUCTION MODAL ================= -->
-<div class="modal fade" id="addProduction" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content">
+<!-- ===================== FILTER SECTION ===================== -->
+<div class="card mb-3">
+<div class="card-body">
+<div class="row align-items-end">
 
-            <form method="POST" action="{{ route('production.store') }}">
-                @csrf
-
-                <div class="modal-header">
-                    <h5 class="modal-title">Add Production Entry</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-
-                <div class="modal-body">
-                    <div class="row">
-
-                        <!-- Date -->
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Production Date</label>
-                                <input
-                                    type="date"
-                                    name="production_date"
-                                    class="form-control"
-                                    required
-                                    max="{{ date('Y-m-d') }}"
-                                >
-                        </div>
-
-                        <!-- Employee -->
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Employee</label>
-                            <select name="employee_id" class="form-control" required>
-                                <option value="">-- Select Employee --</option>
-                                @foreach($employees as $emp)
-                                    <option value="{{ $emp->id }}">{{ $emp->username }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Project -->
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Project</label>
-                            <select name="project_id" id="project_id" class="form-control" required>
-                                <option value="">-- Select Project --</option>
-                                @foreach($projects as $project)
-                                    <option value="{{ $project->id }}">
-                                        {{ $project->project_code }} - {{ $project->name ?? '' }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Sub Project -->
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Sub Project</label>
-                            <select name="sub_project_id" id="sub_project_id" class="form-control" required>
-                                <option value="">-- Select Sub Project --</option>
-                            </select>
-                        </div>
-
-                        <!-- Hours -->
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Production Hours</label>
-                            <input type="number" step="0.01" name="production_hours" class="form-control" required>
-                        </div>
-
-                        <!-- Remarks -->
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Remarks</label>
-                            <textarea name="remarks" class="form-control"></textarea>
-                        </div>
-
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save</button>
-                </div>
-
-            </form>
-
-        </div>
+    <div class="col-md-2">
+        <label class="form-label">Date</label>
+        <input type="date" class="form-control" value="{{ date('Y-m-d') }}">
     </div>
+
+    <div class="col-md-3">
+        <label class="form-label">Project</label>
+        <select class="form-control">
+            <option>Select Project</option>
+            <option>PRJ-001 – FPSO</option>
+            <option>PRJ-002 – Jacket</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label">Sub Project</label>
+        <select class="form-control">
+            <option>Select Sub Project</option>
+            <option>Pipe Support</option>
+            <option>Structural</option>
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <label class="form-label">Department</label>
+        <select class="form-control">
+            <option>Fabrication</option>
+            <option>Welding</option>
+            <option>Painting</option>
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <label class="form-label">Shift</label>
+        <select class="form-control">
+            <option>General</option>
+            <option>Night</option>
+        </select>
+    </div>
+
+</div>
+</div>
+</div>
+
+<!-- ===================== PRODUCTION TABLE ===================== -->
+<div class="card">
+<div class="card-body p-0">
+
+<div class="table-responsive">
+<table class="table table-bordered table-hover align-middle mb-0">
+<thead class="table-light">
+<tr class="text-center">
+    <th style="width:200px">Employee</th>
+    <th style="width:200px">Sub Process</th>
+    <th style="width:130px">Total Time (Hrs : Mins)</th>
+    <th style="width:130px">Size/Inches</th>
+    <th style="width:120px">Quantity</th>
+    <th>Remarks</th>
+    <th style="width:40px"></th>
+</tr>
+</thead>
+
+<tbody>
+@for($i = 1; $i <= 8; $i++)
+<tr>
+    <td>
+        <select class="form-control form-control-sm">
+            <option>Select</option>
+            <option>Ramesh</option>
+            <option>Suresh</option>
+            <option>Kumar</option>
+        </select>
+    </td>
+
+    <td>
+        <select class="form-control form-control-sm">
+            <option>Select Process</option>
+            <option>Cutting</option>
+            <option>Fit-Up</option>
+            <option>Welding</option>
+            <option>Grinding</option>
+            <option>Painting</option>
+        </select>
+    </td>
+
+    <td>
+        <input type="text"
+               class="form-control form-control-sm text-center"
+               placeholder="HH:MM">
+    </td>
+
+    <td>
+        <input type="number"
+               class="form-control form-control-sm text-end"
+               placeholder="0">
+    </td>
+    <td>
+        <input type="number"
+               class="form-control form-control-sm text-end"
+               placeholder="0">
+    </td>
+
+    <td>
+        <input type="text"
+               class="form-control form-control-sm"
+               placeholder="Optional">
+    </td>
+
+    <td class="text-center">
+        <i class="ti ti-trash text-danger"></i>
+    </td>
+</tr>
+@endfor
+</tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+<!-- ===================== ACTION BAR ===================== -->
+<div class="card mt-3">
+<div class="card-body d-flex justify-content-between align-items-center">
+
+    <button class="btn btn-primary">
+        <i class="ti ti-plus"></i> Add Row
+    </button>
+
+    <div class="d-flex gap-2">
+        <button class="btn btn-light">Reset</button>
+        <button class="btn btn-success">
+            <i class="ti ti-device-floppy"></i> Save Production
+        </button>
+    </div>
+
+</div>
+</div>
+
+</div>
 </div>
 
 @include('footer')
-
-<!-- ================= SCRIPT ================= -->
-<script>
-$(document).ready(function () {
-
-    $('#productionTable').DataTable();
-
-    $('#project_id').on('change', function () {
-        let projectId = $(this).val();
-        let subProject = $('#sub_project_id');
-
-        subProject.html('<option value="">Loading...</option>');
-
-        if (!projectId) {
-            subProject.html('<option value="">-- Select Sub Project --</option>');
-            return;
-        }
-
-        $.ajax({
-            url: "{{ url('projects') }}/" + projectId + "/sub-projects",
-            type: "GET",
-            success: function (data) {
-                let options = '<option value="">-- Select Sub Project --</option>';
-
-                data.forEach(function (item) {
-                    options += `
-                        <option value="${item.id}">
-                            ${item.sub_project_code} | ${item.name} | ${item.description ?? ''}
-                        </option>
-                    `;
-                });
-
-                subProject.html(options);
-            },
-            error: function () {
-                subProject.html('<option value="">Failed to load sub projects</option>');
-            }
-        });
-    });
-
-});
-</script>

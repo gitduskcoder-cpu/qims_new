@@ -1523,9 +1523,10 @@
 									
 									<ul>
 									
-                                        <li><a href="{{ route('projects.index') }}">Projects</a></li>
-									
-									</ul>
+                                        <li><a href="{{ route('projects.index') }}">Marine Projects</a></li>
+                                        <li><a href="{{ route('supply.projects.index') }}">Supply Woker Projects</a></li>
+                                        <li><a href="{{ route('swp.attendance.report') }}">SWP Attendance Report</a></li>
+                                    </ul>
 								</li>								
 							</ul>
 						</li>
@@ -1559,8 +1560,16 @@
                                         <span class="menu-arrow"></span>
                                     </a>
                                     <ul>
+                                    
                                     <li>
-                                    <a href="{{ route('shift.allocation') }}">Shift Allocation</a>
+                                    <a href="{{ route('shifts.index') }}">Shift Master</a>
+                                        <!-- <i class="ti ti-calendar-time"></i>
+                                        <span>Shift Allocation</span>
+                                    </a> -->
+                                    </li>  
+
+                                    <li>
+                                    <a href="{{ route('shift_allocation.index') }}">Shift Allocation</a>
                                         <!-- <i class="ti ti-calendar-time"></i>
                                         <span>Shift Allocation</span>
                                     </a> -->
@@ -1603,8 +1612,12 @@
                                         <span class="menu-arrow"></span>
                                     </a>
                                     <ul>
+                                        <li><a href="{{route('finance.group.index')}}">Group</a></li>
+                                        <li><a href="{{route('finance.category.index')}}">Category</a></li>
+                                        <li><a href="{{route('income.index')}}">Other Income</a></li>
                                         <li><a href="{{route('expenses')}}">Expenses</a></li>
-                                        <li><a href="{{route('expenses')}}">Incomes</a></li>
+                                        <li><a href="{{route('finance.bank.index')}}">Bank Account</a></li>
+                                        
 
 
                                     </ul>
@@ -1613,6 +1626,22 @@
 
                             </ul>
                         </li>
+                        <!-- <li class="menu-title"><span>Reports</span></li>
+						<li>
+							<ul>
+                                <li class="submenu">
+									<a href="javascript:void(0);">
+										<i class="ti ti-report"></i><span>Attendance Report</span>
+										<span class="menu-arrow"></span>
+									</a>
+									<ul>
+                                <li>
+                                    <a href="{{ route('swp.attendance.report') }}">SWP Attendance Report</a>
+                                </li>
+                            </ul>
+                                </li>
+                            </ul>
+                        </li> -->
 
                         <li class="menu-title"><span>SETTINGS</span></li>
                         <li>

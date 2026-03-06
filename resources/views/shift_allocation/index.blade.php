@@ -1,276 +1,240 @@
 @include('header')
-
 <div class="page-wrapper">
-    <div class="content">
+<div class="content">
 
-        <!-- Breadcrumb -->
-        <div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
-            <div class="my-auto mb-2">
-                <h2 class="mb-1">Shift Allocation</h2>
+    <!-- Page Header -->
+    <div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
+        <h2>Shift Allocation</h2>
+        <a href="{{ url()->previous() }}" class="btn btn-light"><i class="ti ti-arrow-left"></i> Back</a>
+    </div>
+
+    @if(session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+
+    <!-- Filters -->
+    <div class="card mb-3">
+        <div class="card-body row g-3">
+            <div class="col-md-3">
+                <label>Company</label>
+                <select id="company_id" class="form-control">
+                    <option value="">Select Company</option>
+                    @foreach($companies as $company)
+                        <option value="{{ $company->id }}">{{ $company->name }}</option>
+                    @endforeach
+                </select>
             </div>
-            <div class="d-flex my-xl-auto right-content align-items-center flex-wrap">
-                <div class="mb-2">
-                    <a href="#" data-bs-toggle="modal" data-bs-target="#addShift" class="btn btn-primary d-flex align-items-center">
-                        <i class="ti ti-circle-plus me-2"></i>Add Shift Allocation
-                    </a>
-                </div>
+            <div class="col-md-3">
+                <label>Department</label>
+                <select id="department_id" class="form-control">
+                    <option value="">Select Department</option>
+                    @foreach($departments as $department)
+                        <option value="{{ $department->id }}">{{ $department->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>Shift</label>
+                <select id="shift_id" class="form-control">
+                    <option value="">Select Shift</option>
+                    @foreach($shifts as $shift)
+                        <option value="{{ $shift->id }}">
+                     {{ $shift->shift_name }} ({{ \Carbon\Carbon::parse($shift->in_time)->format('h:i A') }} - {{ \Carbon\Carbon::parse($shift->out_time)->format('h:i A') }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>Effective Date</label>
+                <input type="date" id="date" class="form-control" value="{{ date('Y-m-d') }}">
+            </div>
+
+            <div class="col-12 text-end">
+                <button id="loadEmployees" class="btn btn-primary"><i class="ti ti-refresh"></i> Load Employees</button>
             </div>
         </div>
+    </div>
 
-        <!-- Shift Allocation Table -->
-        <div class="card">
-            <div class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3">
-                <h5>Employee Shift Allocation List</h5>
-            </div>
-            <div class="card-body p-0">
+    <!-- Employee Table -->
+    <div class="card" id="employeeCard" style="display:none;">
+        <div class="card-body">
+            <form method="POST" action="{{ route('shift_allocation.store') }}">
+                @csrf
+                <input type="hidden" name="company_id" id="form_company_id">
+                <input type="hidden" name="department_id" id="form_department_id">
+                <input type="hidden" name="shift_id" id="form_shift_id">
+                <input type="hidden" name="date" id="form_date">
+
                 <div class="table-responsive">
-                    <table class="table" id="shiftTable">
+                    <table class="table table-bordered" id="employeeTable">
                         <thead>
                             <tr>
-                                <th>Employee</th>
-                                <th>Shift</th>
-                                <th>Effective Date</th>
+                                <th width="5%"><input type="checkbox" id="selectAll"></th>
+                                <th>Employee Code</th>
+                                <th>Employee Name</th>
+                                <th>Current Shift</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            @foreach($allocations as $row)
-                                <tr data-id="{{ $row->id }}">
-                                    <td>{{ optional($row->employee)->username ?? '' }}</td>
-                                    <td>{{ optional($row->shift)->shift_name ?? '' }}</td>
-                                    <td>{{ $row->effective_date ? \Carbon\Carbon::parse($row->effective_date)->format('d-m-Y') : '' }}</td>
-                                    <td>
-                                        <div class="action-icon d-inline-flex">
-                                            <a href="javascript:void(0);" class="me-2 editShiftBtn" 
-                                               data-bs-toggle="modal" data-bs-target="#editShift" 
-                                               data-id="{{ $row->id }}">
-                                               <i class="ti ti-edit"></i>
-                                            </a>
-                                            <!-- <a href="javascript:void(0);" class="deleteShiftBtn" data-id="{{ $row->id }}">
-                                               <i class="ti ti-trash"></i>
-                                            </a> -->
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
+                        <tbody></tbody>
                     </table>
                 </div>
-            </div>
-        </div>
 
-    </div>
-
-    <!-- Add Shift Modal -->
-    <div class="modal fade" id="addShift">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content">
-                <form id="shiftForm" method="POST" action="{{ route('shift.allocation.store') }}">
-                    @csrf
-                    <div class="modal-header">
-                        <h4 class="modal-title">Add Shift Allocation</h4>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body pb-0">
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Employee <span class="text-danger">*</span></label>
-                                <select name="employee_id" class="form-control" required>
-                                    @foreach($employees as $emp)
-                                        <option value="{{ $emp->id }}">{{ $emp->username }}</option>
-
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Shift <span class="text-danger">*</span></label>
-                                <select name="shift_id" class="form-control" required>
-                                    @foreach($shifts as $shift)
-                                        <option value="{{ $shift->id }}">{{ $shift->shift_name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Effective Date <span class="text-danger">*</span></label>
-                                <input type="date" name="effective_date" class="form-control" required min="{{ date('Y-m-d') }}">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Save</button>
-                    </div>
-                </form>
-            </div>
+                <div class="text-end mt-3">
+                    <button type="submit" class="btn btn-success"><i class="ti ti-check"></i> Allocate Shift</button>
+                </div>
+            </form>
         </div>
     </div>
+</div>
+</div>
 
-    <!-- Edit Shift Modal -->
-    <div class="modal fade" id="editShift">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content">
-                <form id="editShiftForm" method="POST" data-action="{{ url('shift-allocations/:id/update') }}">
-                    @csrf
-                    <input type="hidden" id="edit_id" name="id">
-                    <div class="modal-header">
-                        <h4 class="modal-title">Edit Shift Allocation</h4>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body pb-0">
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Shift <span class="text-danger">*</span></label>
-                                <select id="edit_shift_id" name="shift_id" class="form-control" required>
-                                    @foreach($shifts as $shift)
-                                        <option value="{{ $shift->id }}">{{ $shift->shift_name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Effective Date <span class="text-danger">*</span></label>
-                                <input type="date" id="edit_effective_date" name="effective_date" class="form-control" required min="{{ date('Y-m-d') }}">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Update</button>
-                    </div>
-                </form>
-            </div>
+<!-- Edit Modal -->
+<div class="modal fade" id="editShiftModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form id="editShiftForm">
+      @csrf
+      <input type="hidden" name="employee_id" id="modal_employee_id">
+      <input type="hidden" name="date" id="modal_date">
+      <input type="hidden" name="company_id" id="modal_company_id">
+      <input type="hidden" name="department_id" id="modal_department_id">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Shift</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
-    </div>
+        <div class="modal-body">
+          <select name="shift_id" id="modal_shift_id" class="form-control"></select>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Save</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
 
 @include('footer')
 
-<!-- Moment.js for formatting dates -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
-
 <script>
-$(document).ready(function() {
-    var table = $('#shiftTable').DataTable({
-        responsive: true,
-        autoWidth: false,
-        columnDefs: [{ orderable: false, targets: 3 }]
-    });
+function getBadgeClass(shift) {
+    if(!shift) return 'bg-secondary';
+    if(shift.toLowerCase().includes('day')) return 'bg-info';
+    if(shift.toLowerCase().includes('night')) return 'bg-dark';
+    return 'bg-warning';
+}
 
-    // Reset Edit modal when closed
-    $('#editShift').on('hidden.bs.modal', function() {
-        $('#editShiftForm')[0].reset();
-        $('#edit_id').val('');
-    });
+// Load Employees
+document.getElementById('loadEmployees').addEventListener('click', function() {
+    let companyId = document.getElementById('company_id').value;
+    let departmentId = document.getElementById('department_id').value;
+    let shiftId = document.getElementById('shift_id').value;
+    let effectiveDate = document.getElementById('date').value;
 
-    // Add Shift
-    $('#shiftForm').submit(function(e) {
-        e.preventDefault();
-        let form = $(this);
-        $.ajax({
-            url: form.attr('action'),
-            type: "POST",
-            data: form.serialize(),
-            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-            success: function(res) {
-                $("#addShift").modal("hide");
-                table.row.add([
-                    res.employee_name,
-                    res.shift_name,
-                    moment(res.effective_date, 'YYYY-MM-DD').format('DD-MM-YYYY'),
-                    `<div class="action-icon d-inline-flex">
-                        <a href="javascript:void(0);" class="me-2 editShiftBtn" data-bs-toggle="modal" data-bs-target="#editShift" data-id="${res.id}">
-                            <i class="ti ti-edit"></i>
-                        </a>
-                        <a href="javascript:void(0);" class="deleteShiftBtn" data-id="${res.id}">
-                            <i class="ti ti-trash"></i>
-                        </a>
-                    </div>`
-                ]).draw(false)
-                .nodes()
-                .to$()
-                .attr('data-id', res.id);
+    if(!companyId || !departmentId || !shiftId || !effectiveDate){
+        alert('Please select all filters.');
+        return;
+    }
 
-                Swal.fire("Success!", res.message || "Shift allocated successfully!", "success");
-            }
+    fetch(`{{ url('shift_allocation/employees') }}?company_id=${companyId}&department_id=${departmentId}&date=${effectiveDate}`)
+        .then(res => res.json())
+        .then(data => {
+            let tbody = '';
+            data.forEach(emp => {
+                let shiftLabel = emp.shift_name ?? '-';
+                tbody += `
+                    <tr>
+                        <td><input type="checkbox" name="employee_ids[]" value="${emp.id}" ${emp.shift_name?'disabled':''}></td>
+                        <td>${emp.employee_code}</td>
+                        <td>${emp.name}</td>
+                        <td class="shift-cell" data-employee="${emp.id}" data-date="${effectiveDate}">
+                            <span class="badge ${getBadgeClass(emp.shift_name)}">${shiftLabel}</span>
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-primary edit-btn" data-employee="${emp.id}" data-date="${effectiveDate}">Edit</button>
+                            <button type="button" class="btn btn-sm btn-danger delete-btn" data-employee="${emp.id}" data-date="${effectiveDate}">Delete</button>
+                        </td>
+                    </tr>`;
+            });
+            document.querySelector('#employeeTable tbody').innerHTML = tbody;
+            document.getElementById('employeeCard').style.display='block';
+
+            document.getElementById('form_company_id').value = companyId;
+            document.getElementById('form_department_id').value = departmentId;
+            document.getElementById('form_shift_id').value = shiftId;
+            document.getElementById('form_date').value = effectiveDate;
         });
-    });
+});
 
-    // Populate Edit Modal
-    $('#shiftTable').on('click', '.editShiftBtn', function() {
-        let id = $(this).data('id');
-        $('#edit_id').val(id);
+// Edit and Delete buttons
+document.addEventListener('click', function(e){
+    let employeeId = e.target.dataset.employee;
+    let date = e.target.dataset.date;
 
-        $.get(`{{ url('shift-allocations') }}/${id}/edit`, function(data) {
-            $('#edit_shift_id').val(data.shift_id);
-
-            // Set the date in YYYY-MM-DD format for the input
-            $('#edit_effective_date').val(data.effective_date || '');
-        });
-    });
-
-
-    // Update Shift
-    $('#editShiftForm').submit(function(e) {
-        e.preventDefault();
-        let id = $('#edit_id').val();
-        let url = $(this).data('action').replace(':id', id);
-
-        $.ajax({
-            url: url,
-            type: "POST",
-            data: $(this).serialize(),
-            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-            success: function(res) {
-                $("#editShift").modal("hide");
-
-                // Remove old row
-                table.row($(`tr[data-id='${id}']`)).remove().draw();
-
-                // Add new row
-                table.row.add([
-                    res.employee_name,
-                    res.shift_name,
-                    moment(res.effective_date, 'YYYY-MM-DD').format('DD-MM-YYYY'),
-                    `<div class="action-icon d-inline-flex">
-                        <a href="javascript:void(0);" class="me-2 editShiftBtn" data-bs-toggle="modal" data-bs-target="#editShift" data-id="${res.id}">
-                            <i class="ti ti-edit"></i>
-                        </a>
-                        <a href="javascript:void(0);" class="deleteShiftBtn" data-id="${res.id}">
-                            <i class="ti ti-trash"></i>
-                        </a>
-                    </div>`
-                ]).draw(false)
-                .nodes()
-                .to$()
-                .attr('data-id', res.id);
-
-                Swal.fire("Updated!", res.message || "Shift updated successfully!", "success");
-            }
-        });
-    });
-
-    // Delete Shift
-    $('#shiftTable').on('click', '.deleteShiftBtn', function() {
-        let id = $(this).data('id');
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "This will delete the shift allocation!",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, delete it!'
-        }).then((result) => {
-            if(result.isConfirmed){
-                $.ajax({
-                    url: `/shift-allocations/${id}/delete`,
-                    type: "POST",
-                    data: {_token: '{{ csrf_token() }}'},
-                    success: function(res) {
-                        table.row($(`.deleteShiftBtn[data-id='${id}']`).closest('tr')).remove().draw();
-                        Swal.fire("Deleted!", res.message || "Shift allocation deleted!", "success");
-                    }
+    // Edit
+    if(e.target.classList.contains('edit-btn')){
+        fetch(`{{ url('shift_allocation/editAllocation') }}?employee_id=${employeeId}&date=${date}`)
+            .then(res=>res.json())
+            .then(data=>{
+                let select = document.getElementById('modal_shift_id');
+                select.innerHTML = '';
+                data.shifts.forEach(s=>{
+                    let selected = data.allocation && data.allocation.shift_id==s.id?'selected':'';
+                    select.innerHTML += `<option value="${s.id}" ${selected}>${s.shift_name}</option>`;
                 });
-            }
-        });
-    });
+
+                document.getElementById('modal_employee_id').value = employeeId;
+                document.getElementById('modal_date').value = date;
+                document.getElementById('modal_company_id').value = document.getElementById('company_id').value;
+                document.getElementById('modal_department_id').value = document.getElementById('department_id').value;
+
+                new bootstrap.Modal(document.getElementById('editShiftModal')).show();
+            });
+    }
+
+    // Delete
+    if(e.target.classList.contains('delete-btn')){
+        if(!confirm('Remove this shift?')) return;
+        fetch('{{ url("shift_allocation/deleteAllocation") }}',{
+            method:'POST',
+            body:new URLSearchParams({employee_id:employeeId,date:date,_token:'{{ csrf_token() }}'})
+        }).then(res=>res.json())
+          .then(data=>{
+              if(data.success){
+                  let cell = document.querySelector(`.shift-cell[data-employee="${employeeId}"][data-date="${date}"]`);
+                  cell.innerHTML = `<span class="badge bg-secondary">-</span>`;
+                  let checkbox = document.querySelector(`#employeeTable tbody input[value="${employeeId}"]`);
+                  if(checkbox) checkbox.removeAttribute('disabled');
+              }
+          });
+    }
+});
+
+// Submit modal
+document.getElementById('editShiftForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    let formData = new FormData(this);
+
+    fetch('{{ url("shift_allocation/updateAllocation") }}',{
+        method:'POST',
+        body:formData,
+        headers:{'X-CSRF-TOKEN':'{{ csrf_token() }}'}
+    }).then(res=>res.json())
+      .then(data=>{
+          if(data.success){
+              let cell = document.querySelector(`.shift-cell[data-employee="${formData.get('employee_id')}"][data-date="${formData.get('date')}"]`);
+              cell.innerHTML = `<span class="badge ${getBadgeClass(data.shift_name)}">${data.shift_name}</span>`;
+              let checkbox = document.querySelector(`#employeeTable tbody input[value="${formData.get('employee_id')}"]`);
+              if(checkbox) checkbox.setAttribute('disabled','disabled');
+              bootstrap.Modal.getInstance(document.getElementById('editShiftModal')).hide();
+          }
+      });
+});
+
+// Select all
+document.getElementById('selectAll').addEventListener('change', function(){
+    document.querySelectorAll('#employeeTable tbody input[type="checkbox"]:not(:disabled)')
+        .forEach(chk=>chk.checked = this.checked);
 });
 </script>

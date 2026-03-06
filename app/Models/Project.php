@@ -4,7 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
+use App\Models\Client;
+use App\Models\Employee;
 
 class Project extends Model
 {
@@ -19,55 +20,70 @@ class Project extends Model
         'start_date',
         'end_date',
         'client_id',
-        'yard',
+        'yard_id',
         'work_order_no',
         'work_order_date',
         'representative_id',
+        'status',
     ];
 
-    /*
-    |-------------------------------------------------
-    | Date Casting
-    |-------------------------------------------------
-    */
     protected $casts = [
-        'start_date'       => 'date',
-        'end_date'         => 'date',
-        'work_order_date'  => 'date',
+        'start_date'      => 'date',
+        'end_date'        => 'date',
+        'work_order_date' => 'date',
     ];
 
-    /*
-    |-------------------------------------------------
-    | Relationships
-    |-------------------------------------------------
-    */
+    /* =========================
+     * Relationships
+     * ========================= */
 
-    /**
-     * Project belongs to a Client
-     */
     public function client()
     {
         return $this->belongsTo(Client::class, 'client_id');
     }
 
-    /**
-     * Project representative (Employee – Manager)
-     */
     public function representative()
     {
         return $this->belongsTo(Employee::class, 'representative_id');
     }
 
-    /**
-     * A project can have many sub-projects
-     */
+    public function yard()
+    {
+        return $this->belongsTo(Yard::class, 'yard_id');
+    }
+
     public function subProjects()
     {
         return $this->hasMany(SubProject::class, 'project_id');
     }
-    public function yard()
+
+    /* =========================
+     * Members (one pivot table: project_members)
+     * ========================= */
+
+    // All members (any role)
+    public function members()
     {
-        return $this->belongsTo(Yard::class);
+        return $this->belongsToMany(Employee::class, 'project_members', 'project_id', 'user_id')
+                    ->withPivot('role')
+                    ->withTimestamps();
     }
 
+    // Employees only
+    public function employees()
+    {
+        return $this->members()->wherePivot('role', 'Employee');
+    }
+
+    // Supervisors / Leaders only
+    public function leaders()
+    {
+        return $this->members()->wherePivot('role', 'Supervisor');
+    }
+
+    // Project Managers only
+    public function managers()
+    {
+        return $this->members()->wherePivot('role', 'SManager');
+    }
 }

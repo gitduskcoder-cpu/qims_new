@@ -12,12 +12,17 @@ class SubProject extends Model
     protected $table = 'sub_projects';
 
     protected $fillable = [
-        'project_id',
-        'sub_project_code',
-        'name',
-        'description',
-        'start_date',
-        'end_date',
+            'project_id',
+            'sub_project_code',
+            'name',
+            'description',
+            'line_no',
+            'qty',
+            'uom',
+            'unit_price',
+            'amount',
+            'start_date',
+            'end_date',
     ];
 
     /**

@@ -33,16 +33,14 @@
                 <div class="table-responsive">
                     <table class="table table-bordered" id="projectsTable">
                         <thead>
-                            <tr align = "center">
+                            <tr align="center">
                                 <th>Project Code</th>
                                 <th>Project Name</th>
                                 <th>Client Name</th>
-                                <th>Yard Location</th>
                                 <th>Representative</th>
                                 <th>Work Order / Date</th>
-                                <th>Start Date</th>
-                                <th>End Date</th>
-                                <th>Sub Projects</th>
+                                <th>Project Members</th>
+                                <th>Status</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -52,38 +50,51 @@
                                     <td>{{ $project->project_code }}</td>
                                     <td>{{ $project->name }}</td>
                                     <td>{{ $project->client?->company_name ?? '-' }}</td>
-                                    <td>{{ $project->yard}}</td>
                                     <td>{{ $project->representative?->username ?? '-' }}</td>
                                     <td>
                                         {{ $project->work_order_no ?? '-' }}<br>
                                         {{ $project->work_order_date?->format('d-m-Y') ?? '-' }}
                                     </td>
-                                    <td>{{ $project->start_date?->format('d-m-Y') ?? '-' }}</td>
-                                    <td>{{ $project->end_date?->format('d-m-Y') ?? '-' }}</td>
                                     <td>
-                                        <strong>{{ $project->subProjects->count() }} Sub Project(s)</strong>
-                                        @if($project->subProjects->count() > 0)
-                                            <ul class="mb-0 ps-3">
-                                                @foreach($project->subProjects as $sub)
-                                                    <li>{{ $sub->sub_project_code }} - {{ $sub->name }}</li>
-                                                @endforeach
-                                            </ul>
+                                        @if($project->members->count() > 0)
+                                            @foreach(['SManager' => 'Managers', 'Supervisor' => 'Leaders', 'Employee' => 'Employees'] as $role => $label)
+                                                @php $roleMembers = $project->members->where('pivot.role', $role); @endphp
+                                                @if($roleMembers->count())
+                                                    <strong>{{ $label }}:</strong> {{ $roleMembers->pluck('name')->join(', ') }}<br>
+                                                @endif
+                                            @endforeach
+                                        @else
+                                            -
                                         @endif
                                     </td>
+
                                     <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <a href="{{ route('projects.show', $project->id) }}" class="text-decoration-none">
+                                        @php
+                                            $statusColors = [
+                                                'Not Yet Started' => 'bg-secondary',
+                                                'In Progress'    => 'bg-primary',
+                                                'On Hold'        => 'bg-warning',
+                                                'Pending'        => 'bg-info',
+                                                'Completed'      => 'bg-success',
+                                                'Canceled'       => 'bg-danger',
+                                            ];
+                                        @endphp
+                                        <span class="badge {{ $statusColors[$project->status] ?? 'bg-secondary' }}">
+                                            {{ $project->status }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex align-items-center gap-2 justify-content-center">
+                                            <a href="{{ route('projects.show', $project->id) }}" class="text-decoration-none" title="View">
                                                 <i class="ti ti-eye"></i>
                                             </a>
-
-                                            <a href="{{ route('projects.edit', $project->id) }}" class="text-decoration-none">
+                                            <a href="{{ route('projects.edit', $project->id) }}" class="text-decoration-none" title="Edit">
                                                 <i class="ti ti-edit"></i>
                                             </a>
-
-                                            <form method="POST" action="{{ route('projects.destroy', $project->id) }}" class="m-0 p-0">
+                                            <form action="{{ route('projects.destroy', $project->id) }}" method="POST" class="d-inline delete-form">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="border-0 bg-transparent p-0 delete-btn">
+                                                <button type="submit" class="btn btn-link p-0 text-danger delete-project" title="Delete Project">
                                                     <i class="ti ti-trash"></i>
                                                 </button>
                                             </form>
@@ -102,14 +113,44 @@
 
 @include('footer')
 
+@if(session('error'))
+<script>
+Swal.fire({
+    icon: 'warning',
+    title: 'Action Blocked',
+    text: "{{ session('error') }}",
+});
+</script>
+@endif
+
 <script>
 $(document).ready(function() {
     $('#projectsTable').DataTable({
         responsive: true,
         autoWidth: false,
         columnDefs: [
-            { orderable: false, targets: 8 } // Action column
+            { orderable: false, targets: 7 } // Action column
         ]
+    });
+
+    document.querySelectorAll('.delete-project').forEach(btn => {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            let form = this.closest('form');
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "This project may contain production data.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Yes, delete',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
     });
 });
 </script>

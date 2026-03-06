@@ -6,7 +6,7 @@
          <!-- Breadcrumb -->
          <div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
              <div class="my-auto mb-2">
-                 <h2 class="mb-1">DWM TASK CREATION</h2>
+                 <h2 class="mb-1">DWM TASK CREATION1</h2>
                  
              </div>
              <div class="d-flex my-xl-auto right-content align-items-center flex-wrap ">
@@ -60,6 +60,8 @@
                                  <th>Employee</th>
                                  <th>Related To</th>
                                  <th>Description</th>
+                                 <th>Calculate</th>
+                                 <th>Core Type</th>
                                  <th>Status</th>
                                  <th>Actions</th>
                              </tr>
@@ -74,6 +76,28 @@
                                  <!-- Representative -->
                                  <td>{{ ucfirst($item->related_to ?? '-') }}</td>
                                  <td>{{ ucfirst($item->description ?? '-') }}</td>
+                                 <td>
+                                    @php
+                                        $calcType = strtolower($item->calculate ?? '');
+                                    @endphp
+
+                                    @if($calcType === 'calculate')
+                                        <span class="badge bg-info">CALCULATE</span>
+                                    @elseif($calcType === 'not_calculate')
+                                        <span class="badge bg-secondary">NOT CALCULATE</span>
+                                    @endif
+                                </td>
+                                 <td>
+                                    @php
+                                        $coreType = strtolower($item->core ?? '');
+                                    @endphp
+
+                                    @if($coreType === 'core')
+                                        <span class="badge bg-primary">CORE</span>
+                                    @elseif($coreType === 'not_core')
+                                        <span class="badge bg-dark">NOT CORE</span>
+                                    @endif
+                                </td>
                                  <td>
                                     @if($item->status === 'active')
                                     <span class="badge bg-success">Active</span>
@@ -173,6 +197,52 @@
                                              </select>
                                          </div>
                                      </div>
+                                     
+                                     <div class="col-md-6 calc-block">
+                                         <div class="mb-3">
+                                             <label class="form-label">Calculate <span class="text-danger">*</span></label>
+                                             <select name="calculate" class="select2 form-control">
+                                                 <option value="">Select</option>
+                                                 <option value="calculate">Calculate</option>
+                                                 <option value="not_calculate">Not Calculate</option>
+                                             </select>
+                                             <span class="text-danger error-text calculate_error"></span>
+                                         </div>
+                                     </div>
+
+                                     <div class="col-md-6 core-block d-none">
+                                         <div class="mb-3">
+                                             <label class="form-label">Core <span class="text-danger">*</span></label>
+                                             <select name="core" class="select2 form-control">
+                                                 <option value="">Select</option>
+                                                 <option value="core">Core</option>
+                                                 <option value="not_core">Not Core</option>
+                                             </select>
+                                             <span class="text-danger error-text core_error"></span>
+                                         </div>
+                                     </div>
+
+                                     <div class="col-md-6 freq-block">
+                                         <div class="mb-3">
+                                             <label class="form-label">Frequency</label>
+                                             <select name="frequency" class="select2 form-control">
+                                                 <option value="">Select</option>
+                                                 <option value="Daily">Daily</option>
+                                                 <option value="Weekly">Weekly</option>
+                                                 <option value="Monthly">Monthly</option>
+                                                 <option value="As and when">As and when</option>
+                                             </select>
+                                             <span class="text-danger error-text frequency_error"></span>
+                                         </div>
+                                     </div>
+
+                                     <div class="col-md-6 freq-date-block d-none">
+                                         <div class="mb-3">
+                                             <label class="form-label">Date</label>
+                                             <input type="date" name="frequency_date" class="form-control">
+                                             <span class="text-danger error-text frequency_date_error"></span>
+                                         </div>
+                                     </div>
                                      <div class="col-md-6">
                                                 <div class="mb-3">
                                                 <label class="form-label">Status <span class="text-danger">*</span></label>
@@ -268,6 +338,52 @@
                                              </select>
                                          </div>
                                      </div>
+
+                                    <div class="col-md-6 calc-block-edit">
+                                        <div class="mb-3">
+                                            <label class="form-label">Calculate <span class="text-danger">*</span></label>
+                                            <select name="calculate" id="edit_calculate" class="select2 form-control">
+                                                <option value="">Select</option>
+                                                <option value="calculate">Calculate</option>
+                                                <option value="not_calculate">Not Calculate</option>
+                                            </select>
+                                            <span class="text-danger error-text calculate_error"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6 core-block-edit d-none">
+                                        <div class="mb-3">
+                                            <label class="form-label">Core <span class="text-danger">*</span></label>
+                                            <select name="core" id="edit_core" class="select2 form-control">
+                                                <option value="">Select</option>
+                                                <option value="core">Core</option>
+                                                <option value="not_core">Not Core</option>
+                                            </select>
+                                            <span class="text-danger error-text core_error"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6 freq-block-edit">
+                                        <div class="mb-3">
+                                            <label class="form-label">Frequency</label>
+                                            <select name="frequency" id="edit_frequency" class="select2 form-control">
+                                                <option value="">Select</option>
+                                                <option value="Daily">Daily</option>
+                                                <option value="Weekly">Weekly</option>
+                                                <option value="Monthly">Monthly</option>
+                                                <option value="As and when">As and when</option>
+                                            </select>
+                                            <span class="text-danger error-text frequency_error"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6 freq-date-block-edit d-none">
+                                        <div class="mb-3">
+                                            <label class="form-label">Date</label>
+                                            <input type="date" name="frequency_date" id="edit_frequency_date" class="form-control">
+                                            <span class="text-danger error-text frequency_date_error"></span>
+                                        </div>
+                                    </div>
 
                                     <div class="col-md-6">
                                         <div class="mb-3">
@@ -368,6 +484,82 @@
              });
          });
      });
+    // --------------------
+    // Show/hide dynamic fields
+    // --------------------
+    function toggleAddFields() {
+    $('.calc-block').removeClass('d-none');
+    $('.freq-block').removeClass('d-none');
+
+    if($('select[name="calculate"]').val() !== 'calculate'){
+        $('.core-block').addClass('d-none');
+        $('select[name="core"]').val('');
+    }
+}
+
+    $(document).on('change', 'form#activityForm select[name="input_field"]', function() {
+        // no hiding of calculate/frequency based on field type
+        toggleAddFields();
+    });
+
+    $(document).on('change', 'form#activityForm select[name="calculate"]', function() {
+        let val = $(this).val();
+        if (val === 'not_calculate' || val === '') {
+            // hide core only; frequency stays visible by default
+            $('.core-block, .freq-date-block').addClass('d-none');
+            $('form#activityForm select[name="core"]').val('');
+            $('form#activityForm input[name="frequency_date"]').val('');
+        } else {
+            $('.core-block').removeClass('d-none');
+        }
+    });
+
+    $(document).on('change', 'form#activityForm select[name="core"]', function() {
+        // core visibility controlled by calculate; frequency remains visible by default
+    });
+
+    $(document).on('change','select[name="frequency"]',function(){
+        let val = $(this).val();
+        if (val === 'Weekly' || val === 'Monthly') {
+            $('.freq-date-block').removeClass('d-none');
+        } else {
+            $('.freq-date-block').addClass('d-none');
+            $('form#activityForm input[name="frequency_date"]').val('');
+        }
+    });
+
+    // Edit modal handlers (mirror the add modal behavior)
+    $(document).on('change', '#edit_input_field', function() {
+        // keep calculate & frequency visible regardless of field type
+        $('.calc-block-edit, .freq-block-edit').removeClass('d-none');
+    });
+
+    $(document).on('change', '#edit_calculate', function() {
+        let val = $(this).val();
+        if (val === 'not_calculate' || val === '') {
+            // hide core only; keep frequency visible
+            $('.core-block-edit, .freq-date-block-edit').addClass('d-none');
+            $('#edit_core').val('');
+            $('#edit_frequency_date').val('');
+        } else {
+            $('.core-block-edit').removeClass('d-none');
+        }
+    });
+
+    $(document).on('change', '#edit_core', function() {
+        // no-op: frequency visible by default; date controlled by frequency
+    });
+
+    $(document).on('change', '#edit_frequency', function() {
+        let val = $(this).val();
+        if (val === 'Weekly' || val === 'Monthly') {
+            $('.freq-date-block-edit').removeClass('d-none');
+        } else {
+            $('.freq-date-block-edit').addClass('d-none');
+            $('#edit_frequency_date').val('');
+        }
+    });
+    
 
     $(document).on('click', '.editActivityBtn', function () {
     let id = $(this).data('id');
@@ -386,6 +578,32 @@
                 $('#edit_related_to').val(data.related_to);
                 $('#edit_description').val(data.description);
                 $('#edit_input_field').val(data.input_field).trigger('change');
+                
+                // populate new fields
+                if (data.calculate) {
+                    $('#edit_calculate').val(data.calculate).trigger('change');
+                } else {
+                    $('#edit_calculate').val('');
+                }
+
+                if (data.core) {
+                    $('#edit_core').val(data.core).trigger('change');
+                } else {
+                    $('#edit_core').val('');
+                }
+
+                if (data.frequency) {
+                    $('#edit_frequency').val(data.frequency).trigger('change');
+                } else {
+                    $('#edit_frequency').val('');
+                }
+
+                if (data.frequency_date) {
+                    $('#edit_frequency_date').val(data.frequency_date);
+                } else {
+                    $('#edit_frequency_date').val('');
+                }
+
                 $('#edit_status').val(data.status).trigger('change');
             }
         },
