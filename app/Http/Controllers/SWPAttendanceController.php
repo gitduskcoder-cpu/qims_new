@@ -30,19 +30,20 @@ class SWPAttendanceController extends Controller
 
                 ->join('employees as e','e.id','=','a.employee_id')
 
+                ->join('supply_worker_projects as p','p.id','=','a.project_id')
+                
                 ->join('supply_worker_project_members as m', function($join){
                     $join->on('m.employee_id','=','a.employee_id')
-                         ->where(function($q){
-                             $q->whereRaw('a.attendance_date >= m.start_date')
-                               ->where(function($q2){
-                                   $q2->whereRaw('a.attendance_date <= m.end_date')
-                                      ->orWhereNull('m.end_date');
-                               });
-                         });
+                        ->on('m.project_id','=','a.project_id') // important
+                        ->where(function($q){
+                            $q->whereRaw('a.attendance_date >= m.start_date')
+                            ->where(function($q2){
+                                $q2->whereRaw('a.attendance_date <= m.end_date')
+                                    ->orWhereNull('m.end_date');
+                            });
+                        });
                 })
-
-                ->join('supply_worker_projects as p','p.id','=','m.project_id')
-
+                
                 ->whereBetween('a.attendance_date',[
                     $request->from_date,
                     $request->to_date
