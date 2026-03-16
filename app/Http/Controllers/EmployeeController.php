@@ -53,8 +53,8 @@ class EmployeeController extends Controller
             'department_id' => 'required|exists:departments,id',
             'designation_id' => 'required|exists:designations,id',
 
-            'user_role' => 'nullable|string|max:255',
-            'reporting_to' => 'nullable|string|max:255',
+            'user_role' => 'required|nullable|string|max:255',
+            'reporting_to' => 'required|nullable|string|max:255',
             'about' => 'required|string|max:1000',
         ]);
 
@@ -155,20 +155,24 @@ public function show($id)
         'educationaldetails', 
           'experience',  
           'certificates',
-          'address'
+          'address',
+          'reportingTo',
     ])->findOrFail($id);
 
     $companies = MCompany::all();
     $departments = Department::all();
     $designations = Designation::all();
     $jobs = InterestedJob::all();
+    $employees = Employee::with(['mcompany','department','designation'])->get();
+                                // dd($employee);die;
 
     return view('employees.employee-details', compact(
         'employee',
         'companies',
         'departments',
         'designations',
-        'jobs'
+        'jobs',
+        'employees',
     ));
 }
 
@@ -192,6 +196,7 @@ public function update(Request $request, $id)
         'joining_date'      => 'required|string',
         'department_id'     => 'required',
         'designation_id'    => 'required',
+        'reporting_to'      => 'required',
         'about'             => 'required',
     ]);
 
@@ -217,6 +222,7 @@ public function update(Request $request, $id)
         'joining_date'      => $joining_date,
         'department_id'     => $request->department_id,
         'designation_id'    => $request->designation_id,
+        'reporting_to'      => $request->reporting_to,
         'login_allowed'     => $request->login_allowed,
         'active_status'     => $request->active_status,
         'about'             => $request->about,

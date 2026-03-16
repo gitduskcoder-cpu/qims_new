@@ -84,7 +84,6 @@
                                          {{ \Carbon\Carbon::parse($employee->joining_date)->format('d M Y') }}
                                      </p>
                                  </div>
-
                                  <!-- Reporting To -->
                                  <div class="d-flex align-items-center justify-content-between mb-2">
                                      <span class="d-inline-flex align-items-center">
@@ -95,7 +94,7 @@
                                          <!-- <span class="avatar avatar-sm avatar-rounded mx-1 me-2">
                                              <img src="{{ asset('storage/' . $employee->reporting_image) }}" alt="Img">
                                          </span> -->
-                                         <p class="text-gray-9 mb-0">{{ $employee->reporting_to ?? 'Not Assigned' }}</p>
+                                         <p class="text-gray-9 mb-0">{{ $employee->reportingTo ? $employee->reportingTo->username :  'Not Assigned' }}</p>
                                      </div>
                                  </div>
 
@@ -1502,22 +1501,27 @@
 
                                      <!-- First Name -->
                                      <div class="col-md-6">
+                                        <div class="mb-3">
                                          <label class="form-label">First Name *</label>
                                          <input type="text" name="first_name" class="form-control"
                                              value="{{ $employee->first_name }}">
                                          <span class="text-danger error-text first_name_error"></span>
+                                        </div>
                                      </div>
 
                                      <!-- Last Name -->
                                      <div class="col-md-6">
+                                        <div class="mb-3">
                                          <label class="form-label">Last Name</label>
                                          <input type="text" name="last_name" class="form-control"
                                              value="{{ $employee->last_name }}">
                                          <span class="text-danger error-text last_name_error"></span>
+                                        </div>
                                      </div>
 
                                      <!-- Company -->
                                      <div class="col-md-6">
+                                        <div class="mb-3">
                                          <label class="form-label">Company *</label>
                                          <select name="company_id" id="edit_company" class="form-select">
                                              <option value="">Select Company</option>
@@ -1529,50 +1533,62 @@
                                              @endforeach
                                          </select>
                                          <span class="text-danger error-text company_id_error"></span>
+                                        </div> 
                                      </div>
 
                                      <!-- Employee ID -->
                                      <div class="col-md-6">
+                                        <div class="mb-3">
                                          <label class="form-label">Employee ID *</label>
                                          <input type="text" name="employee_id" id="edit_employee_id"
                                              class="form-control" value="{{ $employee->employee_id }}">
                                          <span class="text-danger error-text employee_id_error"></span>
+                                        </div> 
                                      </div>
 
                                      <!-- Username -->
                                      <div class="col-md-6">
+                                        <div class="mb-3">
                                          <label class="form-label">Username *</label>
                                          <input type="text" name="username" class="form-control"
                                              value="{{ $employee->username }}">
                                          <span class="text-danger error-text username_error"></span>
+                                        </div> 
                                      </div>
 
                                      <!-- Email -->
                                      <div class="col-md-6">
+                                        <div class="mb-3">
                                          <label class="form-label">Email *</label>
                                          <input type="email" name="email" class="form-control"
                                              value="{{ $employee->email }}">
                                          <span class="text-danger error-text email_error"></span>
+                                        </div>
                                      </div>
 
                                      <!-- Phone -->
                                      <div class="col-md-6">
+                                        <div class="mb-3">
                                          <label class="form-label">Phone *</label>
                                          <input type="text" name="phone" class="form-control"
                                              value="{{ $employee->phone }}">
                                          <span class="text-danger error-text phone_error"></span>
+                                        </div>
                                      </div>
 
                                      <!-- Joining Date -->
                                      <div class="col-md-6">
+                                        <div class="mb-3">
                                          <label class="form-label">Joining Date *</label>
                                          <input type="text" name="joining_date" class="form-control datetimepicker"
                                              value="{{$employee->joining_date}}">
                                          <span class="text-danger error-text joining_date_error"></span>
+                                        </div>
                                      </div>
 
                                      <!-- Department -->
                                      <div class="col-md-6">
+                                        <div class="mb-3">
                                          <label class="form-label">Department *</label>
                                          <select name="department_id" id="edit_department" class="form-select">
                                              <option value="">Select Department</option>
@@ -1584,10 +1600,12 @@
                                              @endforeach
                                          </select>
                                          <span class="text-danger error-text department_id_error"></span>
+                                        </div>
                                      </div>
 
                                      <!-- Designation -->
                                      <div class="col-md-6">
+                                        <div class="mb-3">
                                          <label class="form-label">Designation *</label>
                                          <select name="designation_id" id="edit_designation" class="form-select">
                                              @foreach($designations as $designation)
@@ -1598,7 +1616,37 @@
                                              @endforeach
                                          </select>
                                          <span class="text-danger error-text designation_id_error"></span>
+                                        </div>
                                      </div>
+
+                                     <div class="col-md-6">
+                                        <div class="mb-3">
+                                         <label class="form-label">User role *</label>
+                                         <select name="user_role" class="form-select">
+                                             <option value="">Select</option>
+                                             <option value="Employee"  {{ $employee->user_role == 'Employee' ? 'selected' : '' }}>Employee</option>
+                                             <option value="Manager"  {{ $employee->user_role == 'Manager' ? 'selected' : '' }}>Manager</option>
+                                             <option value="Admin"  {{ $employee->user_role == 'Admin' ? 'selected' : '' }}>Admin</option>
+                                         </select>
+                                         <span class="text-danger error-text user_role_error"></span>
+                                        </div>
+                                     </div>
+
+                                     <div class="col-md-6">
+                                        <div class="mb-3">
+                                        <label class="form-label">Reporting To *</label>
+                                            <select name="reporting_to" id="reporting_to" class="form-control" required>
+                                                <option value="">Select Employee</option>
+                                                @foreach($employees as $employeel)
+                                                    @if($employee->id != $employeel->id)
+                                                        <option value="{{ $employeel->id }}" {{ $employee->reporting_to == $employeel->id ? 'selected' : '' }}>{{ $employeel->username }}</option>
+                                                    @endif
+                                                @endforeach
+                                            </select>
+                                        <span class="text-danger error-text reporting_to_error"></span>
+                                        </div>
+                                     </div>
+
                                      <div class="col-md-6"> <label class="form-label">Login allowed </label>
                                          <div class="d-flex align-items-center mb-3">
                                              <!-- YES Option -->

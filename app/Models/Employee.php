@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Models;
-
+use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -9,6 +9,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 class Employee extends Authenticatable
 {
     use HasFactory;
+    use HasRoles;
+
     protected $guard = 'employee';
 
 protected $casts = [
@@ -134,5 +136,10 @@ public function address()
     public function shiftAllocations()
     {
         return $this->hasMany(ShiftAllocation::class);
+    }
+
+    public function reportingTo()
+    {
+        return $this->belongsTo(Employee::class, 'reporting_to');
     }
 }

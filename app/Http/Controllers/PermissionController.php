@@ -1,136 +1,71 @@
 <?php
+
 namespace App\Http\Controllers;
 
-use App\Models\Module;
-use App\Models\RolePermission;
-use App\Models\Employee;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
-use DB;
+use Spatie\Permission\Models\Role;
+use App\Models\Module;
+
 class PermissionController extends Controller
 {
-    public function index()
-{
-$permission = RolePermission::all();
-$modules = Module::all();
 
-    return view('permission.index', compact('permission','modules'));
-}
+    public function index()
+    {
+        $roles = Role::with('permissions')->get();
+
+        $modules = Module::whereNotNull('route')
+            ->orderBy('parent_id')
+            ->orderBy('name')
+            ->get();
+
+        return view('permission.index', compact('roles','modules'));
+    }
+
+
     public function store(Request $request)
     {
-      
-try {
 
-    $validated = $request->validate([
-        'role'        => 'required|string|max:255',
-        'permissions' => 'required|array',
-    ]);
-
-    DB::beginTransaction();
-
-    // 1️⃣ Create or Update role permissions
-    $rolePermission = RolePermission::updateOrCreate(
-        ['role' => $request->role],
-        ['permission' =>$request->permissions]
-    );
-
-    // 2️⃣ Update all users having this role
-    Employee::where('user_role', $request->role)
-        ->update([
-            'permissioncheck' => json_encode($request->permissions)
+        $role = Role::create([
+            'name' => $request->role
         ]);
 
-    DB::commit();
+        if($request->permissions){
+            $role->syncPermissions($request->permissions);
+        }
 
-    return response()->json([
-        'status'  => true,
-        'message' => 'Role & permissions added successfully'
-    ]);
-
-} catch (ValidationException $e) {
-
-    DB::rollBack();
-
-    return response()->json([
-        'status' => false,
-        'errors' => $e->errors()
-    ], 422);
-
-} catch (\Exception $e) {
-
-    DB::rollBack();
-
-    return response()->json([
-        'status'  => false,
-        'message' => $e->getMessage()
-    ], 500);
-}
-
+        return response()->json([
+            'status' => true,
+            'message' => 'Permission Added Successfully'
+        ]);
     }
-   public function edit($id)
-{
-    $user = RolePermission::findOrFail($id);
 
-    return response()->json([
-        'status' => true,
-        'data' => $user
-    ]);
-}
+
+    public function edit($id)
+    {
+        $role = Role::with('permissions')->findOrFail($id);
+
+        return response()->json([
+            'data' => $role,
+            'permissions' => $role->permissions->pluck('name')->toArray()
+        ]);
+    }
+
 
     public function update(Request $request, $id)
     {
-try {
 
-    $validated = $request->validate([
-        'role'        => 'required|string',
-        'permissions' => 'required|array',
-    ]);
+        $role = Role::findOrFail($id);
 
-    // 🔥 REMOVE DUPLICATES & RE-INDEX
-    $uniquePermissions = array_values(array_unique($validated['permissions']));
+        $role->update([
+            'name' => $request->role
+        ]);
 
-    DB::beginTransaction();
+        $role->syncPermissions($request->permissions);
 
-    // 1️⃣ Update RolePermission (ARRAY)
-    RolePermission::updateOrCreate(
-        ['role' => $validated['role']],
-        ['permission' => $uniquePermissions]
-    );
-
-    // 2️⃣ Update User (JSON)
-  Employee::where('user_role', $validated['role'])
-    ->update([
-        'permissioncheck' => json_encode($uniquePermissions)
-    ]);
-
-
-    DB::commit();
-
-    return response()->json([
-        'status'  => true,
-        'message' => 'Permissions updated successfully'
-    ]);
-
-} catch (ValidationException $e) {
-
-    DB::rollBack();
-
-    return response()->json([
-        'status' => false,
-        'errors' => $e->errors()
-    ], 422);
-
-} catch (\Exception $e) {
-
-    DB::rollBack();
-
-    return response()->json([
-        'status'  => false,
-        'message' => $e->getMessage()
-    ], 500);
-}
-
-
+        return response()->json([
+            'status' => true,
+            'message' => 'Permission Updated Successfully'
+        ]);
     }
+
 }

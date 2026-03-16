@@ -1,4 +1,4 @@
- @include('employees.header')
+ @include('header')
  <!-- Page Wrapper -->
  <div class="page-wrapper">
      <div class="content">
@@ -507,7 +507,7 @@
                                      <!-- User Role -->
                                      <div class="col-md-6">
                                          <div class="mb-3">
-                                             <label class="form-label">User Role</label>
+                                             <label class="form-label">User Role <span class="text-danger">*</span></label>
                                              <select name="user_role" class="form-select">
                                                  <option value="">Select</option>
                                                  <option value="Employee">Employee</option>
@@ -521,11 +521,13 @@
                                      <!-- Reporting To -->
                                      <div class="col-md-6">
                                          <div class="mb-3">
-                                             <label class="form-label">Reporting To</label>
-                                             <select name="reporting_to" class="form-select">
-                                                 <option value="Admin" selected>Admin</option>
-                                                
-                                             </select>
+                                             <label class="form-label">Reporting To <span class="text-danger">*</span></label>
+                                             <select name="reporting_to" id="reporting_to" class="form-control" required>
+                                                <option value="">Select Employee</option>
+                                                @foreach($employees as $employee)
+                                                    <option value="{{ $employee->id }}">{{ $employee->username }}</option>
+                                                @endforeach
+                                            </select>
                                              <span class="text-danger error-text reporting_to_error"></span>
                                          </div>
                                      </div>

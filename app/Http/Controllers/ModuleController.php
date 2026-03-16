@@ -1,31 +1,42 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Module;
-use App\Models\RolePermission;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class ModuleController extends Controller
 {
     public function index()
-{
-$modules = Module::latest()
-                 ->get();
-    return view('modules.index', compact('modules'));
-}
+    {
+        $modules = Module::with('parent')
+            ->whereNotNull('route')
+            ->orderBy('parent_id')
+            ->orderBy('sort_order')
+            ->get();
+
+        return view('modules.index', compact('modules'));
+    }
+
     public function store(Request $request)
     {
         try {
-            $validated = $request->validate([
-                'module'     => 'required|string|max:255',
+
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'slug' => 'required|string|max:255|unique:modules,slug',
+                'route' => 'nullable|string|max:255',
+                'icon' => 'nullable|string|max:255',
+                'parent_id' => 'nullable|exists:modules,id'
             ]);
 
-         
-            // ✅ Create module
             Module::create([
-                'module'      => $request->module,
+                'name' => $request->name,
+                'slug' => $request->slug,
+                'route' => $request->route,
+                'icon' => $request->icon,
+                'parent_id' => $request->parent_id
             ]);
 
             return response()->json([
@@ -34,34 +45,43 @@ $modules = Module::latest()
             ]);
 
         } catch (ValidationException $e) {
+
             return response()->json([
                 'status' => false,
                 'errors' => $e->errors()
             ], 422);
         }
     }
-   public function edit($id)
-{
-    $module = Module::findOrFail($id);
 
-    return response()->json([
-        'status' => true,
-        'data' => $module
-    ]);
-}
+    public function edit($id)
+    {
+        $module = Module::findOrFail($id);
+
+        return response()->json([
+            'status' => true,
+            'data' => $module
+        ]);
+    }
 
     public function update(Request $request, $id)
     {
         try {
-            $validated = $request->validate([
-                'module'     => 'required|string|max:255',
+
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'slug' => 'required|string|max:255',
+                'route' => 'nullable|string|max:255',
+                'icon' => 'nullable|string|max:255'
             ]);
 
-         
-            // ✅ Update module
             $module = Module::findOrFail($id);
-            $module->module = $request->module;
-            $module->save();
+
+            $module->update([
+                'name' => $request->name,
+                'slug' => $request->slug,
+                'route' => $request->route,
+                'icon' => $request->icon
+            ]);
 
             return response()->json([
                 'status' => true,
@@ -69,6 +89,7 @@ $modules = Module::latest()
             ]);
 
         } catch (ValidationException $e) {
+
             return response()->json([
                 'status' => false,
                 'errors' => $e->errors()

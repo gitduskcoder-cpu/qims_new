@@ -1,514 +1,522 @@
- @include('header')
- <!-- Page Wrapper -->
- <div class="page-wrapper">
-     <div class="content">
+@include('header')
 
-         <!-- Breadcrumb -->
-         <div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
-             <div class="my-auto mb-2">
-                 <h2 class="mb-1">Permission</h2>
-                 <!-- <nav>
-                     <ol class="breadcrumb mb-0">
-                         <li class="breadcrumb-item">
-                             <a href="https://preadmin.dreamstechnologies.com/html/hrms/template-1/index.html"><i
-                                     class="ti ti-smart-home"></i></a>
-                         </li>
-                         <li class="breadcrumb-item">
-                             Administration
-                         </li>
-                         <li class="breadcrumb-item active" aria-current="page">Users</li>
-                     </ol>
-                 </nav> -->
-             </div>
-             <div class="d-flex my-xl-auto right-content align-items-center flex-wrap ">
-                 <div class="me-2 mb-2">
-                     <div class="dropdown">
-                         <a href="javascript:void(0);"
-                             class="dropdown-toggle btn btn-white d-inline-flex align-items-center"
-                             data-bs-toggle="dropdown">
-                             <i class="ti ti-file-export me-1"></i>Export
-                         </a>
-                         <ul class="dropdown-menu  dropdown-menu-end p-3">
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1"><i
-                                         class="ti ti-file-type-pdf me-1"></i>Export as PDF</a>
-                             </li>
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1"><i
-                                         class="ti ti-file-type-xls me-1"></i>Export as Excel </a>
-                             </li>
-                         </ul>
-                     </div>
-                 </div>
-                 <div class="mb-2">
-                     <a href="#" data-bs-toggle="modal" data-bs-target="#add_users"
-                         class="btn btn-primary d-flex align-items-center"><i class="ti ti-circle-plus me-2"></i>Add
-                         Permission</a>
-                 </div>
-                 <div class="head-icons ms-2">
-                     <a href="javascript:void(0);" class="" data-bs-toggle="tooltip" data-bs-placement="top"
-                         data-bs-original-title="Collapse" id="collapse-header">
-                         <i class="ti ti-chevrons-up"></i>
-                     </a>
-                 </div>
-             </div>
-         </div>
-         <!-- /Breadcrumb -->
+<div class="page-wrapper">
+    <div class="content">
 
-         <!-- Performance Indicator list -->
-         <div class="card">
-             <div class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3">
-                 <h5>Permission List</h5>
-                 <!-- <div class="d-flex my-xl-auto right-content align-items-center flex-wrap row-gap-3">
-                     <div class="me-3">
-                         <div class="input-icon-end position-relative">
-                             <input type="text" class="form-control date-range bookingrange"
-                                 placeholder="dd/mm/yyyy - dd/mm/yyyy">
-                             <span class="input-icon-addon">
-                                 <i class="ti ti-chevron-down"></i>
-                             </span>
-                         </div>
-                     </div>
-                     <div class="dropdown me-3">
-                         <a href="javascript:void(0);"
-                             class="dropdown-toggle btn btn-white d-inline-flex align-items-center"
-                             data-bs-toggle="dropdown">
-                             Role
-                         </a>
-                         <ul class="dropdown-menu  dropdown-menu-end p-3">
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1">Employee</a>
-                             </li>
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1">Client</a>
-                             </li>
-                         </ul>
-                     </div>
-                     <div class="dropdown me-3">
-                         <a href="javascript:void(0);"
-                             class="dropdown-toggle btn btn-white d-inline-flex align-items-center"
-                             data-bs-toggle="dropdown">
-                             Status
-                         </a>
-                         <ul class="dropdown-menu  dropdown-menu-end p-3">
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1">Active</a>
-                             </li>
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1">Inactive</a>
-                             </li>
-                         </ul>
-                     </div>
-                     <div class="dropdown">
-                         <a href="javascript:void(0);"
-                             class="dropdown-toggle btn btn-white d-inline-flex align-items-center"
-                             data-bs-toggle="dropdown">
-                             Sort By : Last 7 Days
-                         </a>
-                         <ul class="dropdown-menu  dropdown-menu-end p-3">
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1">Recently Added</a>
-                             </li>
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1">Ascending</a>
-                             </li>
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1">Desending</a>
-                             </li>
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1">Last Month</a>
-                             </li>
-                             <li>
-                                 <a href="javascript:void(0);" class="dropdown-item rounded-1">Last 7 Days</a>
-                             </li>
-                         </ul>
-                     </div>
-                 </div> -->
-             </div>
-             <div class="card-body p-0">
-                 <div class="custom-datatable-filter table-responsive">
-                     <table class="table datatable">
-                         <thead class="thead-light">
-                             <tr>
-                                 <th class="no-sort">
-                                     <div class="form-check form-check-md">
-                                         <input class="form-check-input" type="checkbox" id="select-all">
-                                     </div>
-                                 </th>
-                                 <th>Role</th>
-                                 <th>Permission</th>
-                                 <th></th>
-                             </tr>
-                         </thead>
-                         <tbody>
-                             @foreach($permission as $module)
-                             <tr>
-                                 <td>
-                                     <div class="form-check form-check-md">
-                                         <input class="form-check-input" type="checkbox" value="{{ $module->id }}">
-                                     </div>
-                                 </td>
+```
+    <!-- PAGE HEADER -->
+    <div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
+        <div class="my-auto mb-2">
+            <h2 class="mb-1">Role Permission</h2>
+        </div>
 
-                                 <td>
-                                     <div class="d-flex align-items-center file-name-icon">
+        <div class="mb-2">
+            <a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRole">
+                <i class="ti ti-circle-plus me-2"></i> Add Role Permission
+            </a>
+        </div>
+    </div>
 
-                                         <div class="ms-2">
-                                             <h6 class="fw-medium">{{ $module->role }}</h6>
-                                         </div>
-                                     </div>
-                                 </td>
-
-                                 <td>
-                                     @php
-                                     $permissions = $module->permission ?? [];
-                                     $grouped = [];
-
-                                     foreach ($permissions as $perm) {
-                                     [$mod, $action] = explode('.', $perm);
-                                     $grouped[$mod][] = $action;
-                                     }
-                                     @endphp
-
-                                     @foreach($grouped as $mod => $actions)
-                                     <div class="mb-1">
-                                         <strong class="text-capitalize">{{ $mod }}:</strong>
-                                         @foreach($actions as $action)
-                                         <span class="badge bg-primary">{{ $action }}</span>
-                                         @endforeach
-                                     </div>
-                                     @endforeach
-                                 </td>
+    <!-- RESPONSE MESSAGE -->
+    <div id="responseMessage" class="alert d-none"></div>
 
 
+    <!-- ROLE TABLE -->
+    <div class="card">
+
+        <div class="card-header">
+            <h5>Role Permission List</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table id="roleTable" class="table table-bordered table-hover">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Role</th>
+                            <th>Permissions</th>
+                            <th width="80">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach ($roles as $role)
+
+                            <tr>
+
+                                <td>{{ $loop->iteration }}</td>
+
+                                <td>{{ $role->name }}</td>
+
+                                <td>
+
+                                    @if ($role->permissions->count())
+
+                                        @php
+                                            $grouped = [];
+
+                                            foreach ($role->permissions as $perm) {
+
+                                                [$module, $action] = explode('.', $perm->name);
+
+                                                $moduleData = $modules->firstWhere('slug', $module);
+                                                $moduleName = $moduleData->name ?? ucfirst($module);
+
+                                                $grouped[$moduleName][] = ucfirst($action);
+                                            }
+                                        @endphp
+
+                                        @foreach ($grouped as $module => $actions)
+
+                                            <div class="mb-1">
+
+                                                <strong>{{ $module }} :</strong>
+
+                                                @foreach ($actions as $action)
+                                                    <span class="badge bg-primary">
+                                                        {{ $action }}
+                                                    </span>
+                                                @endforeach
+
+                                            </div>
+
+                                        @endforeach
+
+                                    @endif
+
+                                </td>
+
+                                <td>
+                                    <a href="#"
+                                       class="text-primary editRoleBtn"
+                                       data-id="{{ $role->id }}"
+                                       data-bs-toggle="modal"
+                                       data-bs-target="#editRole">
+
+                                        <i class="ti ti-edit"></i>
+
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                        @endforeach
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+```
+
+</div>
+
+<!-- ADD ROLE MODAL -->
+
+<div class="modal fade" id="addRole">
+
+```
+<div class="modal-dialog modal-lg modal-dialog-centered">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h4>Add Role Permission</h4>
+            <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
 
 
+        <form id="addRoleForm">
 
-                                 <td>
-                                     <div class="action-icon d-inline-flex">
+            @csrf
 
+            <div class="modal-body">
 
-                                         <a href="#" class="me-2 text-primary editUserBtn" data-id="{{ $module->id }}"
-                                             data-bs-toggle="modal" data-bs-target="#edit_user">
-                                             <i class="ti ti-edit"></i>
-                                         </a>
+                <div class="row">
 
-                                         <a href="#" class="text-danger deleteUserBtn" data-id="{{ $module->id }}"
-                                             data-bs-toggle="modal" data-bs-target="#delete_modal">
-                                             <i class="ti ti-trash"></i>
-                                         </a>
-                                     </div>
-                                 </td>
-                             </tr>
-                             @endforeach
-                         </tbody>
+                    <div class="col-md-6 mb-3">
 
-                     </table>
-                 </div>
-             </div>
-         </div>
-         <!-- /Performance Indicator list -->
+                        <label>Role</label>
 
-     </div>
+                        <select name="role" class="form-control" required>
+                            <option value="">Select</option>
+                            <option value="Admin">Admin</option>
+                            <option value="Manager">Manager</option>
+                            <option value="Employee">Employee</option>
+                        </select>
 
-     <div class="footer d-sm-flex align-items-center justify-content-between border-top bg-white p-3">
-         <p class="mb-0">2014 - 2025 &copy; Preadmin.</p>
-         <p>Designed &amp; Developed By <a href="javascript:void(0);" class="text-primary">Dreams</a></p>
-     </div>
-
- </div>
- <!-- /Page Wrapper -->
-
- <!-- Add Users -->
- <div class="modal fade" id="add_users">
-     <div class="modal-dialog modal-dialog-centered modal-lg">
-         <div class="modal-content">
-             <div class="modal-header">
-                 <h4 class="modal-title">Add Permission</h4>
-                 <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close">
-                     <i class="ti ti-x"></i>
-                 </button>
-             </div>
-             <form id="userForm" method="POST">
-                 @csrf
-
-                 <div class="modal-body pb-0">
-                     <div class="row">
+                    </div>
 
 
-                         <div class="col-md-6">
-                             <div class="mb-3">
-                                 <label class="form-label">Role</label>
-                                 <select name="role" class="select2 form-control" id="select2-placeholder-single">
-                                     <option value="">Select</option>
-                                     <option value="Admin">Admin</option>
-                                     <option value="Employee">Employee</option>
-                                     <option value="Manager">Manager</option>
-                                 </select>
-                             </div>
-                         </div>
-                         @php
-                         $actions = ['create','read','write','delete','import','export'];
-                         @endphp
-
-                         <div class="col-md-12">
-                             <div class="mb-3">
-                                 <label class="form-label">Module Permissions</label>
-
-                                 <table class="table table-bordered align-middle text-center">
-                                     <thead class="table-light">
-                                         <tr>
-                                             <th>Module</th>
-                                             @foreach($actions as $action)
-                                             <th>{{ ucfirst($action) }}</th>
-                                             @endforeach
-                                         </tr>
-                                     </thead>
-
-                                     <tbody>
-                                         @foreach($modules as $module)
-                                         <tr>
-                                             <td class="text-capitalize">{{ $module->module }}</td>
-
-                                             @foreach($actions as $action)
-                                             <td>
-                                                 <input type="checkbox" name="permissions[]"
-                                                     value="{{ $module->module }}.{{ $action }}"
-                                                     class="permission-checkbox"
-                                                     data-permission="{{ $module->module }}.{{ $action }}">
-                                             </td>
-                                             @endforeach
-                                         </tr>
-                                         @endforeach
-                                     </tbody>
-                                 </table>
-                             </div>
-                         </div>
+                    @php
+                        $actions = ['view', 'add', 'edit', 'delete'];
+                    @endphp
 
 
+                    <div class="col-md-12">
 
-                     </div>
-                 </div>
+                        <table class="table table-bordered text-center">
 
-                 <div class="modal-footer">
-                     <button type="button" class="btn btn-white" data-bs-dismiss="modal">Cancel</button>
-                     <button type="submit" class="btn btn-primary">Add Permission</button>
-                 </div>
-             </form>
+                            <thead>
+                                <tr>
+                                    <th class="text-start">Module</th>
 
-         </div>
-     </div>
- </div>
- <!-- /Add Users -->
+                                    @foreach ($actions as $action)
+                                        <th>{{ ucfirst($action) }}</th>
+                                    @endforeach
+                                </tr>
+                            </thead>
 
- <!-- Edit  Users -->
- <div class="modal fade" id="edit_user">
-     <div class="modal-dialog modal-dialog-centered modal-lg">
-         <div class="modal-content">
+                            <tbody>
 
-             <div class="modal-header">
-                 <h4 class="modal-title">Edit Permission</h4>
-                 <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal">
-                     <i class="ti ti-x"></i>
-                 </button>
-             </div>
+                                @foreach ($modules as $module)
 
-             <form id="editUserForm">
-                 @csrf
-                 <input type="hidden" name="user_id" id="edit_user_id">
+                                    <tr>
 
-                 <div class="modal-body pb-0">
-                     <div class="row">
+                                        <td class="text-start">
+                                            @if ($module->parent_id) ↳ @endif
+                                            {{ $module->name }}
+                                        </td>
 
+                                        @foreach ($actions as $action)
 
-                         <!-- Role -->
-                         <div class="col-md-6">
-                             <div class="mb-3">
-                                 <label class="form-label">Role</label>
-                                 <select name="role" id="edit_role" class="select">
-                                     <option value="">Select</option>
-                                     <option value="Admin">Admin</option>
-                                     <option value="Employee">Employee</option>
-                                     <option value="Manager">Manager</option>
-                                 </select>
-                             </div>
-                         </div>
-                         @php
-                         $actions = ['create','read','write','delete','import','export'];
-                         @endphp
+                                            <td>
+                                                <input type="checkbox"
+                                                       name="permissions[]"
+                                                       value="{{ $module->slug }}.{{ $action }}">
+                                            </td>
 
-                         <div class="col-md-12">
-                             <div class="mb-3">
-                                 <label class="form-label">Module Permissions</label>
+                                        @endforeach
 
-                                 <table class="table table-bordered align-middle text-center">
-                                     <thead class="table-light">
-                                         <tr>
-                                             <th>Module</th>
-                                             @foreach($actions as $action)
-                                             <th>{{ ucfirst($action) }}</th>
-                                             @endforeach
-                                         </tr>
-                                     </thead>
+                                    </tr>
 
-                                     <tbody>
-                                         @foreach($modules as $module)
-                                         <tr>
-                                             <td class="text-capitalize">{{ $module->module }}</td>
+                                @endforeach
 
-                                             @foreach($actions as $action)
-                                             <td>
-                                                 <input type="checkbox" name="permissions[]"
-                                                     value="{{ $module->module }}.{{ $action }}"
-                                                     class="permission-checkbox"
-                                                     data-permission="{{ $module->module }}.{{ $action }}">
-                                             </td>
-                                             @endforeach
-                                         </tr>
-                                         @endforeach
-                                     </tbody>
-                                 </table>
-                             </div>
-                         </div>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
 
 
+            <div class="modal-footer">
 
-                     </div>
-                 </div>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                    Cancel
+                </button>
 
-                 <div class="modal-footer">
-                     <button type="button" class="btn btn-white border me-2" data-bs-dismiss="modal">Cancel</button>
-                     <button type="submit" class="btn btn-primary">Update Permission</button>
-                 </div>
+                <button type="submit" class="btn btn-primary">
+                    Save
+                </button>
 
-             </form>
-         </div>
-     </div>
- </div>
+            </div>
 
- <!-- /Edit  Users -->
+        </form>
 
- <!-- Delete Modal -->
- <div class="modal fade" id="delete_modal">
-     <div class="modal-dialog modal-dialog-centered">
-         <div class="modal-content">
-             <div class="modal-body text-center">
-                 <span class="avatar avatar-xl bg-transparent-danger text-danger mb-3">
-                     <i class="ti ti-trash-x fs-36"></i>
-                 </span>
-                 <h4 class="mb-1">Confirm Delete</h4>
-                 <p class="mb-3">You want to delete all the marked items, this cant be undone once you delete.</p>
-                 <div class="d-flex justify-content-center">
-                     <a href="javascript:void(0);" class="btn btn-light me-3" data-bs-dismiss="modal">Cancel</a>
-                     <a href="https://preadmin.dreamstechnologies.com/html/hrms/template-1/users.html"
-                         class="btn btn-danger">Yes, Delete</a>
-                 </div>
-             </div>
-         </div>
-     </div>
- </div>
- <!-- /Delete Modal -->
- @include('footer')
- <script>
-$('#userForm').on('submit', function(e) {
+    </div>
+
+</div>
+```
+
+</div>
+
+<!-- EDIT ROLE MODAL -->
+
+<div class="modal fade" id="editRole">
+
+```
+<div class="modal-dialog modal-lg modal-dialog-centered">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h4>Edit Role Permission</h4>
+            <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+
+        <form id="editRoleForm">
+
+            @csrf
+
+            <input type="hidden" id="edit_role_id">
+
+            <div class="modal-body">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label>Role</label>
+
+                        <input type="text"
+                               id="edit_role_name"
+                               class="form-control">
+
+                    </div>
+
+
+                    <div class="col-md-12">
+
+                        <table class="table table-bordered text-center">
+
+                            <thead>
+                                <tr>
+                                    <th class="text-start">Module</th>
+                                    <th>View</th>
+                                    <th>Add</th>
+                                    <th>Edit</th>
+                                    <th>Delete</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                @foreach ($modules as $module)
+
+                                    <tr>
+
+                                        <td class="text-start">
+                                            {{ $module->name }}
+                                        </td>
+
+                                        <td>
+                                            <input type="checkbox"
+                                                   class="edit-permission"
+                                                   value="{{ $module->slug }}.view"
+                                                   data-permission="{{ $module->slug }}.view">
+                                        </td>
+
+                                        <td>
+                                            <input type="checkbox"
+                                                   class="edit-permission"
+                                                   value="{{ $module->slug }}.add"
+                                                   data-permission="{{ $module->slug }}.add">
+                                        </td>
+
+                                        <td>
+                                            <input type="checkbox"
+                                                   class="edit-permission"
+                                                   value="{{ $module->slug }}.edit"
+                                                   data-permission="{{ $module->slug }}.edit">
+                                        </td>
+
+                                        <td>
+                                            <input type="checkbox"
+                                                   class="edit-permission"
+                                                   value="{{ $module->slug }}.delete"
+                                                   data-permission="{{ $module->slug }}.delete">
+                                        </td>
+
+                                    </tr>
+
+                                @endforeach
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button type="submit" class="btn btn-primary">
+                    Update
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+```
+
+</div>
+
+@include('footer')
+
+<script>
+
+$(document).ready(function () {
+
+    $('#roleTable').DataTable({
+        pageLength: 10,
+        ordering: false
+    });
+
+});
+
+
+/* MESSAGE FUNCTION */
+
+function showMessage(message, type)
+{
+    $('#responseMessage')
+        .removeClass('d-none alert-success alert-danger')
+        .addClass('alert-' + type)
+        .text(message);
+
+    setTimeout(function () {
+        $('#responseMessage').addClass('d-none');
+    }, 4000);
+}
+
+
+/* CLOSE MODAL + SHOW MESSAGE */
+
+function closeModalAndMessage(modalId, message, type)
+{
+    let modalElement = document.querySelector(modalId);
+
+    let modal = bootstrap.Modal.getInstance(modalElement);
+
+    if (!modal) {
+        modal = new bootstrap.Modal(modalElement);
+    }
+
+    modal.hide();
+
+    showMessage(message, type);
+
+    setTimeout(function () {
+        location.reload();
+    }, 800);
+}
+
+/* ADD ROLE */
+
+$('#addRoleForm').submit(function (e) {
+
     e.preventDefault();
 
     $.ajax({
+
         url: "{{ route('permissions.store') }}",
         type: "POST",
-        data: new FormData(this),
-        contentType: false,
-        processData: false,
-        success: function(res) {
-            Swal.fire({
-                icon: 'success',
-                title: 'Success',
-                text: res.message
-            }).then(() => {
-                $('#userForm')[0].reset();
-                $('.modal').modal('hide');
-                window.location.reload(); //
-            });
+        data: $(this).serialize(),
+
+        success: function (res) {
+
+            closeModalAndMessage('#addRole', res.message, 'success');
+
         },
-        error: function(xhr) {
-            let errors = xhr.responseJSON.errors;
-            let errorMsg = '';
 
-            $.each(errors, function(key, value) {
-                errorMsg += value[0] + '<br>';
-            });
+        error: function (xhr) {
 
-            Swal.fire({
-                icon: 'error',
-                title: 'Validation Error',
-                html: errorMsg
-            });
+            let msg = "Something went wrong";
+
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+                msg = xhr.responseJSON.message;
+            }
+
+            closeModalAndMessage('#addRole', msg, 'danger');
+
+
         }
+
     });
+
 });
 
-$(document).on('click', '.editUserBtn', function() {
+
+
+/* LOAD EDIT DATA */
+
+$(document).on('click', '.editRoleBtn', function () {
+
     let id = $(this).data('id');
 
-    $.get("{{ url('/permissions') }}/" + id + "/edit", function(res) {
+    $('.edit-permission').prop('checked', false);
 
-        let user = res.data;
+    $.get("{{ url('permissions') }}/" + id + "/edit", function (res) {
 
-        $('#edit_user_id').val(user.id);
-        $('#edit_role').val(user.role).trigger('change');
+        $('#edit_role_id').val(res.data.id);
+        $('#edit_role_name').val(res.data.name);
 
-        let permissions = user.permission ?? [];
+        res.permissions.forEach(function (permission) {
 
-        // Reset all checkboxes
-        $('.permission-checkbox').prop('checked', false);
+            $('.edit-permission[data-permission="' + permission + '"]')
+                .prop('checked', true);
 
-        // Loop over array of permission strings
-        permissions.forEach(function(permission) {
-            $('.permission-checkbox[data-permission="' + permission + '"]').prop('checked',
-                true);
         });
 
-
     });
+
 });
-$('#editUserForm').submit(function(e) {
+
+
+
+/* UPDATE ROLE */
+
+$('#editRoleForm').submit(function (e) {
+
     e.preventDefault();
 
-    let id = $('#edit_user_id').val();
+    let id = $('#edit_role_id').val();
     let permissions = [];
 
-    $('.permission-checkbox:checked').each(function() {
+    $('.edit-permission:checked').each(function () {
         permissions.push($(this).val());
     });
 
+
     $.ajax({
-        url: "{{ url('/permissions') }}/" + id + "/update",
+
+        url: "{{ url('permissions') }}/" + id + "/update",
         type: "POST",
+
         data: {
             _token: "{{ csrf_token() }}",
-            role: $('#edit_role').val(),
-            permissions: permissions,
+            role: $('#edit_role_name').val(),
+            permissions: permissions
         },
-        success: function(res) {
-            if (res.status) {
-                $('#edit_user').modal('hide');
 
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Updated!',
-                    text: 'Roles & Permissions updated successfully',
-                    confirmButtonText: 'OK'
-                }).then(() => {
-                    location.reload(); // reload AFTER swal
-                });
-            }
+        success: function (res) {
+
+            closeModalAndMessage('#editRole', res.message, 'success');
+
         },
-        error: function(xhr) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Error',
-                text: 'Something went wrong'
-            });
+
+        error: function (xhr) {
+
+            let msg = "Update failed";
+
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+                msg = xhr.responseJSON.message;
+            }
+
+            showMessage(msg, 'danger');
+
         }
+
     });
+
 });
- </script>
+
+</script>

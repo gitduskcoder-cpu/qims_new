@@ -10,8 +10,18 @@ class Module extends Model
     use HasFactory;
 
     protected $fillable = [
-    'module',
-];
+        'name','slug','route','icon','parent_id','sort_order'
+    ];
+
+    public function children()
+    {
+        return $this->hasMany(Module::class,'parent_id')->orderBy('sort_order');
+    }
+
+    public function parent()
+    {
+        return $this->belongsTo(Module::class,'parent_id');
+    }
 
 
 }
