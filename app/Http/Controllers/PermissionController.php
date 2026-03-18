@@ -22,14 +22,39 @@ class PermissionController extends Controller
     }
 
 
+    // public function store(Request $request)
+    // {
+
+    //     $role = Role::create([
+    //         'name' => $request->role
+    //     ]);
+
+    //     if($request->permissions){
+    //         $role->syncPermissions($request->permissions);
+    //     }
+
+    //     return response()->json([
+    //         'status' => true,
+    //         'message' => 'Permission Added Successfully'
+    //     ]);
+    // }
+
     public function store(Request $request)
     {
+        $exists = Role::where('name', $request->role)->exists();
+
+        if ($exists) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Role already exists'
+            ]);
+        }
 
         $role = Role::create([
             'name' => $request->role
         ]);
 
-        if($request->permissions){
+        if ($request->permissions) {
             $role->syncPermissions($request->permissions);
         }
 

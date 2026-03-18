@@ -13,7 +13,7 @@
             <li class="submenu">
 
                 <a href="javascript:void(0);">
-                    <i class="{{ $menu->icon }}"></i>
+                    <i class="{{ $menu->icon }}"></i> 
                     <span>{{ $menu->name }}</span>
                     <span class="menu-arrow"></span>
                 </a>
@@ -44,7 +44,7 @@
 
                 <li>
                     <a href="{{ route($menu->route) }}">
-                        <i class="{{ $menu->icon }}"></i>
+                        <i class="{{ $menu->icon }}"></i> 
                         <span>{{ $menu->name }}</span>
                     </a>
                 </li>

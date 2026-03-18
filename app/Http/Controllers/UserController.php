@@ -1,74 +1,136 @@
 <?php
+
 namespace App\Http\Controllers;
 
-use App\Models\Employee;
-use App\Models\RolePermission;
-use App\Models\Module;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+use App\Models\Employee;
+use App\Models\Module;
+use Spatie\Permission\Models\Role;
 use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
+
     public function index()
-{
-$users = Employee::get();
-    $modules = Module::pluck('module'); // ['employee','holidays',...]
+    {
+        $users = Employee::get();
 
-    return view('users.index', compact('users','modules'));
-}
-    
-   public function edit($id)
-{
-    $user = Employee::findOrFail($id);
-$user->permissioncheck = json_decode($user->permissioncheck, true);
+        $modules = Module::select('name', 'slug', 'route')
+            ->whereNotNull('route')
+            ->orderBy('sort_order')
+            ->get();
 
-    return response()->json([
-        'status' => true,
-        'data' => $user
-    ]);
-}
+        $roles = Role::pluck('name');
+
+        return view('users.index', compact('users', 'modules', 'roles'));
+    }
+
+
+    public function edit($id)
+    {
+        $user = Employee::findOrFail($id);
+
+        $storedPermissions = json_decode($user->permissioncheck, true) ?? [
+            'add' => [],
+            'remove' => []
+        ];
+
+        $rolePermissions = [];
+
+        if ($user->user_role) {
+            $role = Role::where('name', $user->user_role)
+                ->with('permissions')
+                ->first();
+
+            if ($role) {
+                $rolePermissions = $role->permissions->pluck('name')->toArray();
+            }
+        }
+
+        return response()->json([
+            'status' => true,
+            'data' => $user,
+            'role_permissions' => $rolePermissions,
+            'user_add_permissions' => $storedPermissions['add'] ?? [],
+            'user_remove_permissions' => $storedPermissions['remove'] ?? []
+        ]);
+    }
+
 
     public function update(Request $request, $id)
     {
         try {
-            $validated = $request->validate([
 
-                'name'     => 'required|string|max:255',
-                'email'    => 'required|email|unique:employees,email,' . $id,
-                'mobileno' => 'required|digits:10',
-                'role'     => 'required',
-                'permissions' => 'required|array',
+            $validated = $request->validate([
+                'name'        => 'required|string|max:255',
+                'email'       => 'required|email|unique:employees,email,' . $id,
+                'role'        => 'required',
+                'permissions' => 'nullable|array'
             ]);
 
-            // ✅ Save / Update role permissions
-            RolePermission::updateOrCreate(
-                ['role' => $request->role],
-                ['permission' => $request->permissions]
-            );
-
-            // ✅ Update user
             $user = Employee::findOrFail($id);
-            $user->username = $request->name;
-            $user->email = $request->email;
-            // if ($request->filled('password')) {
-            //     $user->password = Hash::make($request->password);
-            // }
+
+            // 🔥 GET ROLE PERMISSIONS
+            $rolePermissions = [];
+
+            if ($request->role) {
+                $role = Role::where('name', $request->role)
+                    ->with('permissions')
+                    ->first();
+
+                if ($role) {
+                    $rolePermissions = $role->permissions->pluck('name')->toArray();
+                }
+            }
+
+            $selectedPermissions = $request->permissions ?? [];
+
+            // ❌ Removed from role
+            $removedPermissions = array_diff($rolePermissions, $selectedPermissions);
+
+            // ➕ Added by user
+            $addedPermissions = array_diff($selectedPermissions, $rolePermissions);
+
+            // SAVE
+            $user->username  = $request->name;
+            $user->email     = $request->email;
+            $user->phone     = $request->mobileno;
             $user->user_role = $request->role;
-            $user->phone = $request->mobileno;
-            $user->permissioncheck = json_encode($validated['permissions']); // ✅ FIX
+
+            $user->permissioncheck = json_encode([
+                'add'    => array_values($addedPermissions),
+                'remove' => array_values($removedPermissions)
+            ]);
+
             $user->save();
 
             return response()->json([
-                'status' => true,
+                'status'  => true,
                 'message' => 'User updated successfully'
             ]);
 
         } catch (ValidationException $e) {
+
             return response()->json([
                 'status' => false,
                 'errors' => $e->errors()
             ], 422);
         }
+    }
+
+
+    public function getRolePermissions($role)
+    {
+        $role = Role::where('name', $role)
+            ->with('permissions')
+            ->first();
+
+        if (!$role) {
+            return response()->json([]);
+        }
+
+        return response()->json(
+            $role->permissions->pluck('name')
+        );
     }
 }

@@ -163,6 +163,8 @@ Route::get('/users', [UserController::class, 'index'])->name('users.index');
 Route::post('/users/store', [UserController::class, 'store'])->name('users.store');
 Route::get('/users/{id}/edit', [UserController::class, 'edit'])->name('users.edit');
 Route::post('/users/{id}/update', [UserController::class, 'update'])->name('users.update');
+Route::get('/get-role-permissions/{role}', [UserController::class, 'getRolePermissions']);
+
 
 Route::get('/modules', [ModuleController::class, 'index'])->name('module.index');
 Route::post('/modules/store', [ModuleController::class, 'store'])->name('module.store');
@@ -173,6 +175,7 @@ Route::get('/permissions', [PermissionController::class, 'index'])->name('permis
 Route::post('/permissions/store', [PermissionController::class, 'store'])->name('permissions.store');
 Route::get('/permissions/{id}/edit', [PermissionController::class, 'edit'])->name('permissions.edit');
 Route::post('/permissions/{id}/update', [PermissionController::class, 'update'])->name('permissions.update');
+
 
 
 Route::get('/tactivity', [TActivityController::class, 'index'])->name('task-activity.index');
